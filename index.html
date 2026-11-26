@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>全球橡胶产区 · 夜间降雨监测与分析</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  background: #0b1120; color: #e2e8f0; min-height: 100vh;
+}
+.container { max-width: 1400px; margin: 0 auto; padding: 16px; }
+
+/* --- Tab Navigation --- */
+.tab-bar {
+  display: flex; gap: 0; margin-bottom: 16px;
+  border-bottom: 1px solid #1e293b; overflow-x: auto;
+}
+.tab-btn {
+  padding: 10px 20px; font-size: 14px; font-weight: 500;
+  background: transparent; border: none; color: #64748b;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .15s; user-select: none; white-space: nowrap;
+}
+.tab-btn:hover { color: #94a3b8; }
+.tab-btn.active {
+  color: #3b82f6; border-bottom-color: #3b82f6;
+  background: rgba(59,130,246,0.05);
+}
+.tab-view { display: none; }
+.tab-view.active { display: block; }
+
+/* Header */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0; border-bottom: 1px solid #1e293b; margin-bottom: 16px;
+  flex-wrap: wrap; gap: 8px;
+}
+.header h1 { font-size: 20px; font-weight: 600; letter-spacing: 0.5px; }
+.header h1 span { color: #3b82f6; }
+.header .meta { font-size: 13px; color: #64748b; }
+.header .meta .live { color: #22c55e; }
+.meta strong { color: #94a3b8; }
+
+/* Legend */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 16px; padding: 10px 14px;
+  background: #131c31; border-radius: 8px; border: 1px solid #1e293b;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: #94a3b8;
+}
+.legend-swatch {
+  width: 14px; height: 14px; border-radius: 3px;
+}
+.legend-swatch.safe { background: #166534; }
+.legend-swatch.light { background: #854d0e; }
+.legend-swatch.moderate { background: #9a3412; }
+.legend-swatch.heavy { background: #991b1b; }
+.legend-swatch.extreme { background: #7f1d1d; }
+
+/* --- Analysis Sections --- */
+.analysis-section {
+  margin-bottom: 16px;
+  border: 1px solid #1e293b; border-radius: 10px;
+  overflow: hidden;
+}
+.analysis-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; cursor: pointer;
+  background: #131c31; user-select: none;
+  transition: background .15s;
+}
+.analysis-header:hover { background: #172238; }
+.analysis-header h2 { font-size: 15px; font-weight: 600; }
+.analysis-header .toggle-icon { font-size: 14px; color: #64748b; }
+.analysis-body { display: none; padding: 12px 16px; }
+.analysis-body.open { display: block; }
+
+/* --- V2.0 历史分析模块 --- */
+.hist-summary {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px; margin: 10px 0 16px;
+}
+.hist-note {
+  background: #0f1a2e; border: 1px solid #1e293b; border-radius: 8px;
+  padding: 10px 14px; margin: 10px 0 16px; font-size: 12px;
+  color: #94a3b8; line-height: 1.7;
+}
+.hist-note b { color: #cbd5e1; font-weight: 600; }
+.hist-note .warn { color: #fbbf24; }
+.chart-wrap { width: 100%; overflow-x: auto; padding: 4px 0 2px; }
+.col-chart {
+  display: flex; align-items: flex-end; gap: 4px;
+  height: 180px; min-width: 420px; padding: 8px 4px 0;
+  border-bottom: 1px solid #1e293b; position: relative;
+}
+.col-item { flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; height: 100%; }
+.col-bar {
+  width: 100%; border-radius: 3px 3px 0 0; min-height: 1px;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  position: relative;
+}
+.col-bar.dry { background: linear-gradient(180deg, #f59e0b, #b45309); }
+.col-bar.base { background: #334155; }
+.col-val { font-size: 9px; color: #94a3b8; margin-bottom: 2px;
+  white-space: nowrap; }
+.col-lab { font-size: 9px; color: #64748b; margin-top: 4px;
+  writing-mode: vertical-rl; text-orientation: mixed; }
+.col-lab.h { writing-mode: horizontal-tb; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0;
+  font-size: 12px; }
+.bar-lab { width: 96px; color: #94a3b8; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; height: 16px; background: #131c31; border-radius: 4px;
+  overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #2563eb, #3b82f6); }
+.bar-fill.dry { background: linear-gradient(90deg, #b45309, #f59e0b); }
+.bar-fill.flat { background: #64748b; }
+.bar-val { width: 88px; flex-shrink: 0; font-size: 11px; color: #cbd5e1;
+  text-align: right; }
+.anom-chip {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+}
+.anom-chip.wet { background: rgba(59,130,246,0.18); color: #93c5fd; }
+.anom-chip.dry { background: rgba(245,158,11,0.18); color: #fcd34d; }
+.anom-chip.flat { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+.anom-chip.none { background: rgba(100,116,139,0.1); color: #64748b; }
+.hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.hist-table th { padding: 6px 8px; color: #64748b; font-weight: 500;
+  border-bottom: 1px solid #1a2440; text-align: right; white-space: nowrap; }
+.hist-table th:first-child { text-align: left; }
+.hist-table td { padding: 5px 8px; border-bottom: 1px solid #111d2e;
+  text-align: right; white-space: nowrap; }
+.hist-table td:first-child { text-align: left; color: #cbd5e1; }
+.hist-table tr:hover td { background: rgba(59,130,246,0.05); }
+.sel-row { display: flex; gap: 10px; align-items: center;
+  margin: 10px 0; flex-wrap: wrap; }
+.sel-row select, .sel-row input {
+  background: #0f1a2e; color: #e2e8f0; border: 1px solid #1e293b;
+  border-radius: 6px; padding: 6px 10px; font-size: 13px; min-width: 180px;
+}
+.sel-row label { font-size: 12px; color: #64748b; }
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px; margin: 8px 0; }
+.kv { background: #0f1a2e; border: 1px solid #1e293b; border-radius: 6px;
+  padding: 8px 10px; }
+.kv .k { font-size: 11px; color: #64748b; }
+.kv .v { font-size: 15px; font-weight: 600; color: #e2e8f0; }
+.hist-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px; margin: 10px 0; }
+
+/* --- V2.1 今年/去年/常年同期对比 --- */
+.mcol-chart { display: flex; align-items: flex-end; gap: 6px; height: 200px;
+  min-width: 540px; padding: 8px 4px 0; border-bottom: 1px solid #1e293b; }
+.mcol-group { flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; height: 100%; }
+.mcol-bars { display: flex; align-items: flex-end; justify-content: center;
+  gap: 2px; width: 100%; height: 100%; }
+.mcol-bar { flex: 1; max-width: 13px; min-height: 1px; border-radius: 3px 3px 0 0; }
+.mcol-bar.y2026 { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+.mcol-bar.y2025 { background: linear-gradient(180deg, #f59e0b, #b45309); }
+.mcol-bar.ybase { background: #475569; }
+.mcol-bar.none  { background: #1e293b; }
+.mcol-lab { font-size: 9px; color: #64748b; margin-top: 4px; white-space: nowrap; }
+.mlegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px;
+  color: #94a3b8; margin: 8px 0 2px; }
+.mlegend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px;
+  margin-right: 5px; vertical-align: -1px; }
+.cov-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px; margin: 8px 0; }
+.cov-item { background: #0f1a2e; border: 1px solid #1e293b; border-radius: 6px;
+  padding: 8px 10px; }
+.cov-item .k { font-size: 11px; color: #64748b; }
+.cov-item .v { font-size: 17px; font-weight: 700; color: #e2e8f0; }
+.cov-item.warn .v { color: #fbbf24; }
+.cov-item.bad .v { color: #f87171; }
+.cmp-note { background: #0b1526; border-left: 3px solid #3b82f6; border-radius: 6px;
+  padding: 8px 12px; margin: 10px 0; font-size: 11.5px; color: #94a3b8; line-height: 1.7; }
+
+/* Threshold table */
+.threshold-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.threshold-table th {
+  text-align: left; padding: 6px 8px;
+  color: #64748b; font-weight: 500;
+  border-bottom: 1px solid #1a2440;
+}
+.threshold-table td {
+  padding: 6px 8px; border-bottom: 1px solid #111d2e;
+}
+.threshold-table tr:last-child td { border-bottom: none; }
+
+/* Bar chart for weighted ratio */
+.ratio-bar-wrap { margin: 12px 0; }
+.ratio-bar-row {
+  display: flex; align-items: center; gap: 8px;
+  margin: 4px 0; font-size: 12px;
+}
+.ratio-bar-date { width: 80px; color: #94a3b8; flex-shrink: 0; }
+.ratio-bar-track {
+  flex: 1; height: 18px; background: #1e293b;
+  border-radius: 4px; overflow: hidden; position: relative;
+}
+.ratio-bar-fill {
+  height: 100%; border-radius: 4px; transition: width .3s;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 4px; font-size: 10px; font-weight: 600;
+  min-width: fit-content;
+}
+.ratio-bar-fill.good { background: linear-gradient(90deg, #166534, #22c55e); }
+.ratio-bar-fill.fair { background: linear-gradient(90deg, #854d0e, #eab308); }
+.ratio-bar-fill.poor { background: linear-gradient(90deg, #7f1d1d, #ef4444); }
+.ratio-label { width: 50px; text-align: right; font-weight: 600; flex-shrink: 0; }
+.ratio-period { font-size: 10px; color: #475569; width: 40px; text-align: center; flex-shrink: 0; }
+
+/* Region production cards */
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0; }
+.prod-card {
+  background: #0f1a2e; border-radius: 8px; border: 1px solid #1e293b;
+  padding: 12px; position: relative; overflow: hidden;
+}
+.prod-card .reg-label { font-size: 11px; color: #64748b; }
+.prod-card .reg-name { font-size: 16px; font-weight: 600; }
+.prod-card .reg-prod { font-size: 20px; font-weight: 700; color: #3b82f6; margin: 4px 0; }
+.prod-card .reg-sub { font-size: 11px; color: #475569; }
+.prod-card .trend-bar {
+  position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+}
+.trend-bar.south { background: #3b82f6; }
+.trend-bar.northeast { background: #22c55e; }
+.trend-bar.north { background: #eab308; }
+.trend-bar.central { background: #a855f7; }
+
+/* Province ranking table */
+.prov-rank-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.prov-rank-table th {
+  text-align: center; padding: 5px 4px;
+  color: #64748b; font-weight: 500;
+  border-bottom: 1px solid #1a2440;
+  background: #0d1a2e; position: sticky; top: 0;
+}
+.prov-rank-table th:first-child { text-align: left; padding-left: 8px; }
+.prov-rank-table td {
+  text-align: center; padding: 4px;
+  border-bottom: 1px solid #111d2e;
+}
+.prov-rank-table td:first-child { text-align: left; padding-left: 8px; }
+.prov-rank-table tr:hover td { background: rgba(59,130,246,0.05); }
+.prov-rank-table .rank-num { color: #475569; font-weight: 500; width: 28px; }
+.prov-rank-table .prov-name { text-align: left; font-weight: 500; min-width: 90px; }
+.prov-rank-table .prov-prod { color: #60a5fa; font-weight: 600; }
+.prov-rank-table .prov-ratio { color: #64748b; }
+.trend-badge { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 500; }
+
+/* Region section (for Thailand) */
+.region-section {
+  margin-bottom: 12px;
+  border: 1px solid #1e293b; border-radius: 10px;
+  overflow: hidden;
+}
+.region-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; cursor: pointer;
+  background: #131c31; user-select: none;
+  transition: background .15s;
+}
+.region-header:hover { background: #172238; }
+.region-header h2 { font-size: 15px; font-weight: 600; }
+.region-header .count { font-size: 12px; color: #64748b; margin-left: 8px; }
+.region-header .toggle-icon { font-size: 14px; color: #64748b; }
+.region-body { display: none; }
+.region-body.open { display: block; }
+
+/* Province card table */
+.prov-card {
+  margin: 0 12px 8px;
+  background: #0f1a2e; border-radius: 8px;
+  border: 1px solid #1e293b; overflow: hidden;
+}
+.prov-card:last-child { margin-bottom: 12px; }
+.prov-title {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px;
+  font-size: 13px; font-weight: 600;
+  border-bottom: 1px solid #1a2440;
+}
+.prov-title .region-tag { font-size: 10px; color: #64748b; font-weight: 400; }
+.prov-title .prod-tag { font-size: 10px; color: #60a5fa; font-weight: 400; }
+
+/* Rain table */
+.rain-table-wrap { overflow-x: auto; padding: 0; }
+.rain-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 12px; min-width: 600px;
+}
+.rain-table th {
+  text-align: center; padding: 5px 4px;
+  color: #64748b; font-weight: 500;
+  border-bottom: 1px solid #1a2440;
+  background: #0d1a2e;
+  position: sticky; top: 0;
+}
+.rain-table th:first-child { text-align: left; padding-left: 10px; }
+.rain-table td {
+  text-align: center; padding: 4px;
+  border-bottom: 1px solid #111d2e;
+  white-space: nowrap;
+}
+.rain-table td:first-child {
+  text-align: left; padding-left: 10px;
+  color: #94a3b8; font-weight: 500;
+  min-width: 72px;
+}
+.rain-table tr:hover td { background: rgba(59,130,246,0.05); }
+.rain-table tr:last-child td { border-bottom: none; }
+
+/* Cell colors by rain level */
+.r0 { color: #4ade80; }
+.r-safe { color: #86efac; background: rgba(22,101,52,0.15); }
+.r-light { color: #fde68a; background: rgba(133,77,14,0.15); }
+.r-moderate { color: #fdba74; background: rgba(154,52,18,0.15); }
+.r-heavy { color: #fca5a5; background: rgba(153,27,27,0.15); }
+.r-extreme { color: #fca5a5; background: rgba(127,29,29,0.25); font-weight: 600; }
+.r-missing { color: #94a3b8; background: rgba(100,116,139,0.12); }
+
+/* Total column badge */
+.total-badge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-weight: 600; font-size: 12px;
+}
+.total-badge.safe { background: rgba(22,101,52,0.2); color: #86efac; }
+.total-badge.light { background: rgba(133,77,14,0.2); color: #fde68a; }
+.total-badge.moderate { background: rgba(154,52,18,0.2); color: #fdba74; }
+.total-badge.heavy { background: rgba(153,27,27,0.2); color: #fca5a5; }
+.total-badge.extreme { background: rgba(127,29,29,0.3); color: #fca5a5; }
+.total-badge.unknown { background: rgba(100,116,139,0.18); color: #cbd5e1; }
+
+/* Summary card */
+.summary-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.summary-card {
+  flex: 1; min-width: 160px;
+  background: #131c31; border-radius: 8px; padding: 12px 14px;
+  border: 1px solid #1e293b;
+}
+.summary-card .label { font-size: 11px; color: #64748b; }
+.summary-card .value { font-size: 22px; font-weight: 700; margin: 2px 0; }
+.summary-card .sub { font-size: 11px; color: #475569; }
+
+/* Alerts */
+.alert-box {
+  margin: 0 12px 10px;
+  background: rgba(153,27,27,0.1); border: 1px solid rgba(153,27,27,0.3);
+  border-radius: 6px; padding: 8px 12px;
+  font-size: 12px; color: #fca5a5;
+}
+.alert-box.warning { background: rgba(133,77,14,0.1); border-color: rgba(133,77,14,0.3); color: #fde68a; }
+.alert-box .alert-title { font-weight: 600; margin-bottom: 4px; }
+.alert-box.good { background: rgba(22,101,52,0.1); border-color: rgba(22,101,52,0.3); color: #86efac; }
+
+/* Country section (for world view) */
+.country-section {
+  margin-bottom: 12px;
+  border: 1px solid #1e293b; border-radius: 10px;
+  overflow: hidden;
+}
+.country-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; cursor: pointer;
+  background: #131c31; user-select: none;
+  transition: background .15s;
+}
+.country-header:hover { background: #172238; }
+.country-header h2 { font-size: 15px; font-weight: 600; }
+.country-header .count { font-size: 12px; color: #64748b; margin-left: 8px; }
+.country-header .toggle-icon { font-size: 14px; color: #64748b; }
+.country-body { display: none; }
+.country-body.open { display: block; }
+
+/* Region sub-header */
+.sub-region-header {
+  padding: 8px 16px;
+  font-size: 13px; font-weight: 500;
+  color: #94a3b8;
+  background: #0e1828;
+  border-bottom: 1px solid #1a2440;
+}
+
+/* Level badge */
+.level-badge {
+  display: inline-block; padding: 0 5px; border-radius: 3px;
+  font-size: 10px; font-weight: 500;
+}
+.level-badge.primary { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.level-badge.secondary { background: rgba(100,116,139,0.15); color: #94a3b8; }
+.level-badge.ref { background: rgba(100,116,139,0.1); color: #64748b; }
+
+/* Loading/Error */
+.loading-state { text-align: center; padding: 60px 20px; color: #64748b; }
+.spinner { width: 32px; height: 32px; border: 3px solid #1e293b; border-top-color: #3b82f6; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-state { text-align: center; padding: 40px 20px; color: #f87171; }
+
+/* Open-tap summary card */
+.open-tap-summary {
+  display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0;
+}
+.open-tap-stat {
+  background: #0f1a2e; border-radius: 8px; border: 1px solid #1e293b;
+  padding: 10px 14px; flex: 1; min-width: 140px;
+}
+.open-tap-stat .stat-label { font-size: 11px; color: #64748b; }
+.open-tap-stat .stat-value { font-size: 24px; font-weight: 700; margin: 2px 0; }
+.open-tap-stat .stat-sub { font-size: 11px; color: #475569; }
+.stat-value.green { color: #22c55e; }
+.stat-value.red { color: #ef4444; }
+.stat-value.amber { color: #eab308; }
+.stat-value.blue { color: #3b82f6; }
+
+/* World analysis section */
+.world-analysis-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px;
+  margin: 12px 0;
+}
+.world-country-card {
+  background: #0f1a2e; border-radius: 8px; border: 1px solid #1e293b;
+  padding: 12px;
+}
+.world-country-card .wc-name { font-size: 15px; font-weight: 600; }
+.world-country-card .wc-prod { font-size: 11px; color: #64748b; margin: 4px 0; }
+.world-country-card .wc-change { font-size: 14px; font-weight: 600; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container { padding: 8px; }
+  .prov-card { margin: 0 6px 6px; }
+  .rain-table { font-size: 11px; }
+  .rain-table th, .rain-table td { padding: 3px 2px; }
+  .tab-btn { padding: 8px 12px; font-size: 13px; }
+  .prod-grid { grid-template-columns: 1fr 1fr; }
+  .ratio-bar-date { width: 60px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <!-- Tab Navigation -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="thailand" onclick="switchTab('thailand')">🇹🇭 泰国全77府</button>
+    <button class="tab-btn" data-tab="world" onclick="switchTab('world')">🌍 其他主产区天气状况</button>
+    <button class="tab-btn" data-tab="thaihist" onclick="switchTab('thaihist')">📈 泰国历史降雨</button>
+    <button class="tab-btn" data-tab="globalfine" onclick="switchTab('globalfine')">🔬 全球产区精细分析</button>
+  </div>
+
+  <!-- Thailand View -->
+  <div class="tab-view active" id="view-thailand">
+    <div class="loading-state" id="loading-thailand">
+      <div class="spinner"></div>
+      <div>加载数据...</div>
+    </div>
+  </div>
+
+  <!-- World View -->
+  <div class="tab-view" id="view-world">
+    <div class="loading-state" id="loading-world">
+      <div class="spinner"></div>
+      <div>加载全球主产区数据...</div>
+    </div>
+  </div>
+
+  <!-- Thailand Historical Rainfall View -->
+  <div class="tab-view" id="view-thaihist">
+    <div class="loading-state" id="loading-thaihist">
+      <div class="spinner"></div>
+      <div>加载泰国历史降雨数据...</div>
+    </div>
+  </div>
+
+  <!-- Global Fine-grained Analysis View -->
+  <div class="tab-view" id="view-globalfine">
+    <div class="loading-state" id="loading-globalfine">
+      <div class="spinner"></div>
+      <div>加载全球产区历史数据...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  Tab switching
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+}
+
+// ============================================================
+//  Threshold & helpers (shared)
+// ============================================================
+const THRESHOLDS = [
+  { max: 0.5,  label: '安全',   cls: 'safe',    emoji: '✅', tip: '适合割胶' },
+  { max: 2,    label: '轻度',   cls: 'light',   emoji: '⚠️', tip: '可勉强割胶' },
+  { max: 5,    label: '中度',   cls: 'moderate',emoji: '⚠️', tip: '建议推迟' },
+  { max: 10,   label: '重度',   cls: 'heavy',   emoji: '🔴', tip: '不宜割胶' },
+  { max: Infinity, label: '极端', cls: 'extreme',emoji: '⛔', tip: '停止割胶' },
+];
+
+function classify(total) {
+  // 缺失值不能归入“安全”；0mm 才是真正的无雨。
+  if (total == null || total === '' || !Number.isFinite(Number(total))) {
+    return { max: -1, label: '暂无数据', cls: 'unknown', emoji: '—', tip: '该时段没有完整降雨数据' };
+  }
+  for (const t of THRESHOLDS) {
+    if (Number(total) < t.max) return t;
+  }
+  return THRESHOLDS[THRESHOLDS.length - 1];
+}
+
+function hourlyClass(rain) {
+  if (rain == null || rain === '' || !Number.isFinite(Number(rain))) return 'r-missing';
+  if (Number(rain) === 0) return 'r0';
+  if (rain < 0.5) return 'r-safe';
+  if (rain < 2) return 'r-light';
+  if (rain < 5) return 'r-moderate';
+  if (rain < 10) return 'r-heavy';
+  return 'r-extreme';
+}
+
+function fmtDate(d) {
+  const parts = d.split('-');
+  return parts[1] + '/' + parts[2];
+}
+
+function getLabelColor(label) {
+  const map = { '安全': '#86efac', '轻度': '#fde68a', '中度': '#fdba74', '重度': '#fca5a5', '极端': '#fca5a5', '暂无数据': '#94a3b8', '无数据': '#94a3b8' };
+  return map[label] || '#94a3b8';
+}
+
+function toggleRegion(el) {
+  const body = el.nextElementSibling;
+  const icon = el.querySelector('.toggle-icon');
+  body.classList.toggle('open');
+  icon.textContent = body.classList.contains('open') ? '▾' : '▸';
+}
+
+// ============================================================
+//  Build province/location card (shared)
+// ============================================================
+function buildLocationTable(pv, allDates, today) {
+  let html = `<div class="rain-table-wrap">
+  <table class="rain-table">
+    <thead><tr>
+      <th>日期</th>
+      <th>00:00</th><th>01:00</th><th>02:00</th><th>03:00</th><th>04:00</th><th>05:00</th>
+      <th>合计</th><th>判断</th>
+    </tr></thead>
+    <tbody>`;
+
+  for (const d of allDates) {
+    let dayData = pv.history[d] || pv.forecast[d];
+    if (d === today && pv.forecast[d]) dayData = pv.forecast[d];
+    if (!dayData) continue;
+
+    const nh = dayData.night_hours || {};
+    const total = dayData.night_total;
+    const cls = classify(total);
+
+    const hours = ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00'];
+    let cells = '';
+    for (const h of hours) {
+      const r = nh[h];
+      const hc = hourlyClass(r);
+      cells += `<td class="${hc}">${r != null ? r.toFixed(1) : '-'}</td>`;
+    }
+
+    const isToday = d === today ? ' 🟢' : '';
+    html += `<tr>
+      <td>${fmtDate(d)}${isToday}</td>
+      ${cells}
+      <td><span class="total-badge ${cls.cls}">${total != null ? total.toFixed(1) : '-'}</span></td>
+      <td style="color:${getLabelColor(cls.label)};font-size:11px;">${cls.emoji} ${cls.label}</td>
+    </tr>`;
+  }
+
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+function getLocationDates(lv) {
+  const seen = new Set();
+  const dates = [];
+  for (const hd in lv.history) { if (!seen.has(hd)) { dates.push(hd); seen.add(hd); } }
+  for (const fd in lv.forecast) { if (!seen.has(fd)) { dates.push(fd); seen.add(fd); } }
+  return dates.sort();
+}
+
+// ============================================================
+//  Build analysis sections
+// ============================================================
+
+// 1. Threshold explanation
+function buildThresholdSection() {
+  const rows = [
+    { range: '<0.5mm', label: '安全', color: '#86efac', reason: '微量降水（露水/轻雾），割面可自然干燥，胶乳不稀释', impact: '适合割胶' },
+    { range: '0.5~2mm', label: '轻度', color: '#fde68a', reason: '割面湿润但胶乳可收集，需擦干再割，效率略降', impact: '可勉强割胶' },
+    { range: '2~5mm', label: '中度', color: '#fdba74', reason: '雨量足以冲淡胶乳、引起割面流胶，林中湿度高易诱发割面病害（死皮病/条溃疡）', impact: '建议推迟' },
+    { range: '5~10mm', label: '重度', color: '#fca5a5', reason: '胶乳被雨水冲走/溢流，胶工湿身操作风险升高，弃割率大增', impact: '不宜割胶' },
+    { range: '>10mm', label: '极端', color: '#fca5a5', reason: '暴雨/持续降雨，割面大量流胶、次日凝固堵塞割线，林中泥泞无法作业', impact: '停止割胶' },
+  ];
+  let html = `<table class="threshold-table">
+    <thead><tr><th>夜间总雨量</th><th>等级</th><th>设定理由</th><th>操作建议</th></tr></thead><tbody>`;
+  for (const r of rows) {
+    html += `<tr><td style="font-weight:600;">${r.range}</td><td style="color:${r.color};">${r.label}</td><td style="color:#94a3b8;">${r.reason}</td><td style="font-weight:500;color:${r.color};">${r.impact}</td></tr>`;
+  }
+  html += `</tbody></table>
+  <div style="margin-top:10px;font-size:12px;color:#475569;line-height:1.6;">
+    💡 <strong>核心原理</strong>：橡胶割胶的黄金窗口是<strong>清晨 02:00~06:00</strong>（排胶高峰期），此时降雨会直接损失胶乳产量。<br>
+    💡 设定夜间 00:00~06:00 的 6 小时累计雨量作为判断标准，刚好覆盖割胶作业窗口。<br>
+    💡 <strong>「可开割」= 安全 + 轻度（< 2mm）</strong>，实际生产中部分胶农在轻度条件下仍会割胶。<br>
+    💡 「加权可开割占比」= 以各府产量(吨)为权重，计算每日夜间降雨&lt;2mm 的府产量占总产量的百分比。
+  </div>`;
+  return html;
+}
+
+// 2. Weighted open-tapping ratio
+function dateShiftISO(iso, days) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const parts = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function validMean(values) {
+  const xs = values.filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+}
+
+// 2. Weighted open-tapping ratio
+function buildRatioChart(dailyData, today) {
+  const rows = Array.isArray(dailyData) ? dailyData : [];
+  const todayDate = today || rows.map(d => d.date).filter(Boolean).sort()[0] || null;
+  const futureEnd = dateShiftISO(todayDate, 7);
+  const pastDays = rows.filter(d => d.period === 'past' && d.date && d.date <= todayDate &&
+    d.open_pct != null && Number.isFinite(Number(d.open_pct)));
+  // “未来7天”严格指今天之后的7个自然日，不把今晚/今天再算进去。
+  const fcastDays = rows.filter(d => d.period === 'forecast' && d.date && d.date > todayDate &&
+    (!futureEnd || d.date <= futureEnd) && d.open_pct != null && Number.isFinite(Number(d.open_pct)));
+  const pastAvg = validMean(pastDays.map(d => d.open_pct));
+  const fcastAvg = validMean(fcastDays.map(d => d.open_pct));
+  const tonight = (todayDate && rows.find(d => d.date === todayDate &&
+    d.open_pct != null && Number.isFinite(Number(d.open_pct)))) ||
+    rows.find(d => d.period === 'forecast' && d.open_pct != null && Number.isFinite(Number(d.open_pct))) || null;
+  const fmtPct = v => v == null ? '—' : Number(v).toFixed(1) + '%';
+  const delta = pastAvg != null && fcastAvg != null ? fcastAvg - pastAvg : null;
+  const deltaText = delta == null ? '—' : (delta > 0 ? '+' : '') + delta.toFixed(1) + '个百分点';
+  const deltaLabel = delta == null ? '历史实况不足，暂无法比较' :
+    delta > 2 ? '开割条件改善 ↑' : delta < -2 ? '开割条件恶化 ↓' : '基本持平';
+  const deltaClass = delta == null ? '' : delta > 2 ? 'green' : delta < -2 ? 'red' : 'amber';
+
+  let html = `<div class="open-tap-summary">`;
+  const tonightClass = !tonight ? '' : Number(tonight.open_pct) >= 70 ? 'green' :
+    Number(tonight.open_pct) >= 40 ? 'amber' : 'red';
+  html += `<div class="open-tap-stat">
+    <div class="stat-label">今晚可开割占比</div>
+    <div class="stat-value ${tonightClass}">${tonight ? fmtPct(tonight.open_pct) : '—'}</div>
+    <div class="stat-sub">${tonight ? fmtDate(tonight.date) + '夜 · ' + (tonight.period === 'past' ? '实况' : '预报') + ' · 按产量加权' : '暂无可用数据'}</div>
+  </div>
+  <div class="open-tap-stat">
+    <div class="stat-label">过去7天平均</div>
+    <div class="stat-value ${pastAvg == null ? '' : pastAvg >= 70 ? 'green' : pastAvg >= 50 ? 'amber' : 'red'}">${fmtPct(pastAvg)}</div>
+    <div class="stat-sub">${pastDays.length ? fmtDate(pastDays[0].date)+'~'+fmtDate(pastDays[pastDays.length-1].date)+' · 有效'+pastDays.length+'天' : '暂无历史实况'}</div>
+  </div>
+  <div class="open-tap-stat">
+    <div class="stat-label">未来7天平均</div>
+    <div class="stat-value ${fcastAvg == null ? '' : fcastAvg >= 70 ? 'green' : fcastAvg >= 50 ? 'amber' : 'red'}">${fmtPct(fcastAvg)}</div>
+    <div class="stat-sub">${fcastDays.length ? fmtDate(fcastDays[0].date)+'~'+fmtDate(fcastDays[fcastDays.length-1].date)+' · 有效'+fcastDays.length+'/7天' : '暂无有效预报'}</div>
+  </div>
+  <div class="open-tap-stat">
+    <div class="stat-label">未来 vs 过去</div>
+    <div class="stat-value ${deltaClass}">${deltaText}</div>
+    <div class="stat-sub">${deltaLabel}</div>
+  </div>`;
+  html += `</div>`;
+
+  html += `<div class="ratio-bar-wrap" style="max-height:360px;overflow-y:auto;">`;
+  for (const d of rows) {
+    if (d.open_pct == null || !Number.isFinite(Number(d.open_pct))) {
+      html += `<div class="ratio-bar-row">
+        <span class="ratio-bar-date">${fmtDate(d.date)}</span>
+        <span class="ratio-period">—</span>
+        <div class="ratio-bar-track"><div class="ratio-bar-fill" style="width:0%;"></div></div>
+        <span class="ratio-label">暂无数据</span>
+      </div>`;
+      continue;
+    }
+    const pct = Number(d.open_pct);
+    const cls = pct >= 70 ? 'good' : pct >= 40 ? 'fair' : 'poor';
+    html += `<div class="ratio-bar-row">
+      <span class="ratio-bar-date">${fmtDate(d.date)}</span>
+      <span class="ratio-period">${d.period === 'past' ? '📊' : '🔮'}</span>
+      <div class="ratio-bar-track"><div class="ratio-bar-fill ${cls}" style="width:${Math.max(0,Math.min(100,pct))}%;">${pct >= 30 ? pct + '%' : ''}</div></div>
+      <span class="ratio-label">${pct}%</span>
+    </div>`;
+  }
+  html += `</div>
+  <div style="font-size:11px;color:#475569;margin-top:4px;">
+    📊 = 历史实况 · 🔮 = 预报数据 &nbsp;|&nbsp; 绿色≥70% 良好 · 黄色40-70% 一般 · 红色&lt;40% 较差<br>
+    💡 每条表示：当晚夜雨&lt;2mm（可割）的府，按产量加权后的产能占比。历史实况缺失时不显示为0，也不进行改善/恶化比较。
+  </div>`;
+  return html;
+}
+
+// 3. Region production overview
+function buildRegionProdGrid(regions) {
+  const regionOrder = ['泰南', '泰东北', '泰北', '泰中/其他'];
+  const regionEmoji = { '泰南': '🌴', '泰东北': '🌾', '泰北': '⛰️', '泰中/其他': '🏞️' };
+  const regionColors = { '泰南': 'south', '泰东北': 'northeast', '泰北': 'north', '泰中/其他': 'central' };
+  const regionInfo = { '泰南': '14府 · 泰国天然橡胶核心产区', '泰东北': '20府', '泰北': '17府', '泰中/其他': '26府' };
+
+  let html = `<div class="prod-grid">`;
+  let totalProd = 0;
+  for (const rk of regionOrder) {
+    if (regions[rk]) totalProd += regions[rk].production_tons || 0;
+  }
+  for (const rk of regionOrder) {
+    const r = regions[rk];
+    if (!r) continue;
+    const prod = r.production_tons || 0;
+    const ratio = r.ratio_pct || (totalProd > 0 ? (prod / totalProd * 100).toFixed(1) : 0);
+    // 夜间降雨: 过去7天均值 vs 未来7天均值（mm/晚，按府平均）
+    const nProvs = r.count || 1;
+    const pastMm = r.past_avg != null ? (r.past_avg / nProvs) : null;
+    const fcastMm = r.fcast_avg != null ? (r.fcast_avg / nProvs) : null;
+    const change = (pastMm != null && fcastMm != null && pastMm > 0) ? ((fcastMm - pastMm) / pastMm * 100).toFixed(0) : null;
+    html += `<div class="prod-card">
+      <div class="trend-bar ${regionColors[rk]}"></div>
+      <div class="reg-label">${regionEmoji[rk]} ${regionInfo[rk]}</div>
+      <div class="reg-name">${rk}</div>
+      <div class="reg-prod">${(prod/10000).toFixed(0)}<span style="font-size:13px;color:#64748b;"> 万吨</span></div>
+      <div class="reg-sub">占全国产量 ${ratio}% · ${r.count || '—'}个府</div>
+      <div class="reg-sub" style="margin-top:3px;padding-top:4px;border-top:1px solid #1e293b;">
+        夜间均雨: ${pastMm != null ? pastMm.toFixed(1) : '-'}mm → ${fcastMm != null ? fcastMm.toFixed(1) : '-'}mm/晚`;
+    if (change) {
+      const chg = parseFloat(change);
+      const tip = chg < -30 ? '雨量明显减少，利于开割' : chg > 30 ? '雨量明显增多，不利开割' : '雨量变化不大';
+      html += `（<span style="color:${chg > 10 ? '#fca5a5' : chg < -10 ? '#86efac' : '#fde68a'}">${chg > 0 ? '+' : ''}${change}%</span> · ${tip}）`;
+    }
+    html += `</div></div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+// 4. Province ranking
+function buildProvRanking(regions) {
+  const provinces = [];
+  const regionOrder = ['泰南', '泰东北', '泰北', '泰中/其他'];
+  const regionColors = { '泰南': '#3b82f6', '泰东北': '#22c55e', '泰北': '#eab308', '泰中/其他': '#a855f7' };
+  for (const rk of regionOrder) {
+    const r = regions[rk];
+    if (!r || !r.provinces) continue;
+    for (const p of r.provinces) {
+      if (p.production_tons) {
+        provinces.push({ ...p, region: rk });
+      }
+    }
+  }
+  provinces.sort((a, b) => (b.production_tons || 0) - (a.production_tons || 0));
+
+  let html = `<div class="rain-table-wrap" style="max-height:480px;overflow-y:auto;">
+  <table class="prov-rank-table">
+    <thead><tr>
+      <th>#</th><th>府名</th><th>区域</th><th>产量(万吨)</th><th>占比</th><th>前7日均雨</th><th>后7日均雨</th><th>趋势</th>
+    </tr></thead><tbody>`;
+  for (let i = 0; i < provinces.length; i++) {
+    const p = provinces[i];
+    const prodT = (p.production_tons / 10000).toFixed(1);
+    const trendIcon = p.trend_icon || '';
+    const trendText = p.trend || '';
+    const chg = p.change_pct != null ? p.change_pct : null;
+    const chgStr = chg != null ? (chg > 0 ? '+' : '') + chg.toFixed(0) + '%' : '-';
+    const chgColor = chg > 10 ? '#fca5a5' : chg < -10 ? '#86efac' : '#94a3b8';
+    html += `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="prov-name">${p.name}</td>
+      <td style="color:${regionColors[p.region]}">${p.region}</td>
+      <td class="prov-prod">${prodT}</td>
+      <td class="prov-ratio">${p.ratio_pct != null && Number.isFinite(Number(p.ratio_pct)) ? Number(p.ratio_pct).toFixed(1) + '%' : '—'}</td>
+      <td>${p.past_avg != null ? p.past_avg.toFixed(1) : '-'}mm</td>
+      <td>${p.fcast_avg != null ? p.fcast_avg.toFixed(1) : '-'}mm</td>
+      <td style="color:${chgColor}">${trendIcon} ${chgStr}</td>
+    </tr>`;
+  }
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+// 5. Alert section —— 中度降雨预警（按区域大类）+ 两周对比
+function buildAlertSection(regions) {
+  const regionOrder = ['泰南', '泰东北', '泰北', '泰中/其他'];
+  const regionEmoji = { '泰南': '🌴', '泰东北': '🌾', '泰北': '⛰️', '泰中/其他': '🏞️' };
+  const MOD = 2; // 中度阈值：周均夜间降雨 ≥2mm/晚
+
+  const pastMod = [], fcastMod = [], rising = [], falling = [], both = [];
+  for (const rk of regionOrder) {
+    const r = regions[rk];
+    if (!r || !r.provinces) continue;
+    for (const p of r.provinces) {
+      if (p.past_avg == null || p.fcast_avg == null) continue;
+      const it = { name: p.name, past: p.past_avg, fcast: p.fcast_avg, region: rk };
+      if (it.past >= MOD) pastMod.push(it);
+      if (it.fcast >= MOD) fcastMod.push(it);
+      if (it.past < MOD && it.fcast >= MOD) rising.push(it);
+      if (it.past >= MOD && it.fcast < MOD) falling.push(it);
+      if (it.past >= MOD && it.fcast >= MOD) both.push(it);
+    }
+  }
+  pastMod.sort((a, b) => b.past - a.past);
+  fcastMod.sort((a, b) => b.fcast - a.fcast);
+  rising.sort((a, b) => b.fcast - a.fcast);
+  falling.sort((a, b) => b.past - a.past);
+  both.sort((a, b) => b.fcast - a.fcast);
+
+  // 按区域大类分行罗列
+  const regLine = (items, fmt) => {
+    let html = '';
+    for (const rk of regionOrder) {
+      const g = items.filter(x => x.region === rk);
+      if (!g.length) continue;
+      html += `<div style="margin:5px 0;line-height:1.8;color:#cbd5e1;">
+        <span style="display:inline-block;min-width:90px;font-weight:600;color:#93c5fd;">${regionEmoji[rk]} ${rk}</span>
+        <span style="color:#64748b;font-size:11px;">${g.length}府:</span>
+        ${g.map(fmt).join(' · ')}
+      </div>`;
+    }
+    return html || '<div style="color:#94a3b8;margin:4px 0;">— 无 —</div>';
+  };
+
+  let html = `<div style="font-size:12px;color:#64748b;margin:0 12px 10px;">
+    📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">2mm</b> 视为达到<b>中度</b>影响级别；括号内为周均夜雨数值
+  </div>`;
+
+  html += `<div class="alert-box">
+    <div class="alert-title">🌧 ① 过去一周夜雨已达中度的府（共${pastMod.length}府）</div>
+    ${regLine(pastMod, x => `${x.name} <b style="color:#fde68a;">${x.past.toFixed(1)}</b>`)}
+  </div>`;
+
+  html += `<div class="alert-box">
+    <div class="alert-title">⛈ ② 未来一周夜雨达中度以上的府（共${fcastMod.length}府）</div>
+    ${regLine(fcastMod, x => `${x.name} <b style="color:#fca5a5;">${x.fcast.toFixed(1)}</b>`)}
+  </div>`;
+
+  html += `<div class="alert-box">
+    <div class="alert-title">📈 ③ 两周对比 · 降雨增多并升至中度（上周&lt;2mm → 未来≥2mm，共${rising.length}府）</div>
+    ${regLine(rising, x => `${x.name} <span style="color:#86efac;">${x.past.toFixed(1)}</span>→<b style="color:#fca5a5;">${x.fcast.toFixed(1)}</b>`)}
+  </div>`;
+
+  html += `<div class="alert-box good">
+    <div class="alert-title">📉 ④ 两周对比 · 从中度以上回落至低于中度（上周≥2mm → 未来&lt;2mm，共${falling.length}府）</div>
+    ${regLine(falling, x => `${x.name} <span style="color:#fca5a5;">${x.past.toFixed(1)}</span>→<b style="color:#86efac;">${x.fcast.toFixed(1)}</b>`)}
+  </div>`;
+
+  html += `<div class="alert-box warning">
+    <div class="alert-title">🔁 ⑤ 两周对比 · 持续中度以上（过去+未来均≥2mm，共${both.length}府）</div>
+    ${regLine(both, x => `${x.name} ${x.past.toFixed(1)}→${x.fcast.toFixed(1)} ${x.fcast > x.past ? '<span style="color:#fca5a5;">↑增多</span>' : x.fcast < x.past ? '<span style="color:#86efac;">↓减少</span>' : '<span style="color:#94a3b8;">→持平</span>'}`)}
+  </div>`;
+
+  return html;
+}
+
+// Build world comparison directly from the latest raw weather file.
+// Do not trust stale analysis_data.world values when the weather JSON has changed.
+function deriveWorldTrendData(rawData) {
+  const result = {};
+  if (!rawData || !rawData.countries) return result;
+  for (const ck of Object.keys(rawData.countries)) {
+    const cv = rawData.countries[ck] || {};
+    const country = {
+      en: cv.en || '',
+      ranking: cv.ranking || '',
+      rubber_season: cv.rubber_season || '',
+      utc_offset: cv.utc_offset,
+      locations: []
+    };
+    const buckets = [];
+    if (cv.regions) {
+      for (const rk of Object.keys(cv.regions)) {
+        const rv = cv.regions[rk] || {};
+        const locs = rv.locations || {};
+        for (const name of Object.keys(locs)) buckets.push({ name, location: locs[name], region: rk, regionMeta: rv });
+      }
+    }
+    for (const name of Object.keys(cv.locations || {})) {
+      buckets.push({ name, location: cv.locations[name], region: '', regionMeta: null });
+    }
+    for (const item of buckets) {
+      const lv = item.location || {};
+      const today = getLocationToday(lv, item.regionMeta, cv);
+      const pastStart = dateShiftISO(today, -6);
+      const futureEnd = dateShiftISO(today, 7);
+      const history = lv.history || {};
+      const forecast = lv.forecast || {};
+      const pastVals = Object.entries(history)
+        .filter(([date, rec]) => date >= pastStart && date <= today && rec &&
+          rec.night_total != null && Number.isFinite(Number(rec.night_total)))
+        .map(([, rec]) => Number(rec.night_total));
+      const fcastVals = Object.entries(forecast)
+        .filter(([date, rec]) => date > today && date <= futureEnd && rec &&
+          rec.night_total != null && Number.isFinite(Number(rec.night_total)))
+        .map(([, rec]) => Number(rec.night_total));
+      // Weekly averages require at least five valid days. The actual coverage is shown separately.
+      const pastAvg = pastVals.length >= 5 ? validMean(pastVals) : null;
+      const fcastAvg = fcastVals.length >= 5 ? validMean(fcastVals) : null;
+      let change = null, trend = '历史实况不足', icon = '⚪';
+      if (pastAvg != null && fcastAvg != null) {
+        change = pastAvg > 0 ? (fcastAvg - pastAvg) / pastAvg * 100 :
+          (fcastAvg > 0 ? 999.9 : 0);
+        if (fcastAvg < 0.5) { trend = '持续干爽'; icon = '✅'; }
+        else if (change > 20) { trend = '明显恶化'; icon = '🔴'; }
+        else if (change > 0) { trend = '略有恶化'; icon = '🟠'; }
+        else if (change < -20) { trend = '明显改善'; icon = '🟢'; }
+        else if (change < 0) { trend = '略有改善'; icon = '🟢'; }
+        else { trend = '基本持平'; icon = '⚪'; }
+      } else if (fcastAvg == null) {
+        trend = '预报数据不足';
+      }
+      country.locations.push({
+        name: item.name,
+        name_en: lv.en || '',
+        level: lv.level || '',
+        area: lv.area || '',
+        region: item.region || '',
+        past_avg: pastAvg,
+        fcast_avg: fcastAvg,
+        past_days: pastVals.length,
+        fcast_days: fcastVals.length,
+        change_pct: change,
+        trend,
+        trend_icon: icon
+      });
+    }
+    result[ck] = country;
+  }
+  return result;
+}
+
+// 6. World trend analysis (rainfall trend alerts + WoW change table)
+function buildWorldTrendAnalysis(worldData) {
+  if (!worldData) return '';
+  const countryDisplay = {
+    '科特迪瓦': '🇨🇮 科特迪瓦', '印尼': '🇮🇩 印度尼西亚', '马来西亚': '🇲🇾 马来西亚',
+    '越南': '🇻🇳 越南', '老挝': '🇱🇦 老挝', '缅甸': '🇲🇲 缅甸', '柬埔寨': '🇰🇭 柬埔寨',
+    '中国云南': '🇨🇳 中国·云南', '中国海南': '🇨🇳 中国·海南'
+  };
+
+  const MOD = 2;
+  const pastMod = [], fcastMod = [], rising = [], falling = [], both = [];
+  for (const ck in worldData) {
+    const c = worldData[ck];
+    for (const l of (c.locations || [])) {
+      const hasPast = l.past_avg != null && Number.isFinite(Number(l.past_avg));
+      const hasFcast = l.fcast_avg != null && Number.isFinite(Number(l.fcast_avg));
+      if (hasPast && l.past_avg >= MOD) pastMod.push({ name: l.name, past: l.past_avg, fcast: l.fcast_avg, country: ck });
+      if (hasFcast && l.fcast_avg >= MOD) fcastMod.push({ name: l.name, past: l.past_avg, fcast: l.fcast_avg, country: ck });
+      if (!hasPast || !hasFcast) continue;
+      const it = { name: l.name, past: l.past_avg, fcast: l.fcast_avg, country: ck };
+      if (it.past < MOD && it.fcast >= MOD) rising.push(it);
+      if (it.past >= MOD && it.fcast < MOD) falling.push(it);
+      if (it.past >= MOD && it.fcast >= MOD) both.push(it);
+    }
+  }
+  pastMod.sort((a, b) => b.past - a.past);
+  fcastMod.sort((a, b) => b.fcast - a.fcast);
+  rising.sort((a, b) => b.fcast - a.fcast);
+  falling.sort((a, b) => b.past - a.past);
+  both.sort((a, b) => b.fcast - a.fcast);
+
+  const countryLine = (items, fmt) => {
+    let html = '';
+    for (const ck of Object.keys(worldData)) {
+      const g = items.filter(x => x.country === ck);
+      if (!g.length) continue;
+      html += `<div style="margin:5px 0;line-height:1.8;color:#cbd5e1;">
+        <span style="display:inline-block;min-width:120px;font-weight:600;color:#93c5fd;">${countryDisplay[ck] || ck}</span>
+        <span style="color:#64748b;font-size:11px;">${g.length}处:</span>
+        ${g.map(fmt).join(' · ')}
+      </div>`;
+    }
+    return html || '<div style="color:#94a3b8;margin:4px 0;">— 暂无满足条件且数据充足的地点 —</div>';
+  };
+
+  let alertHtml = `<div style="font-size:12px;color:#64748b;margin:0 12px 10px;">
+    📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">2mm</b> 视为达到<b>中度</b>影响级别；周均值至少需要5个有效日期。
+  </div>`;
+  alertHtml += `<div class="alert-box">
+    <div class="alert-title">🌧 ① 过去一周夜雨已达中度的地区（共${pastMod.length}处）</div>
+    ${countryLine(pastMod, x => `${x.name} <b style="color:#fde68a;">${x.past.toFixed(2)}</b>`)}
+  </div>`;
+  alertHtml += `<div class="alert-box">
+    <div class="alert-title">⛈ ② 未来一周夜雨达中度以上的地区（共${fcastMod.length}处）</div>
+    ${countryLine(fcastMod, x => `${x.name} <b style="color:#fca5a5;">${x.fcast.toFixed(2)}</b>`)}
+  </div>`;
+  alertHtml += `<div class="alert-box">
+    <div class="alert-title">📈 ③ 两周对比 · 降雨增多并升至中度（上周&lt;2mm → 未来≥2mm，共${rising.length}处）</div>
+    ${countryLine(rising, x => `${x.name} <span style="color:#86efac;">${x.past.toFixed(2)}</span>→<b style="color:#fca5a5;">${x.fcast.toFixed(2)}</b>`)}
+  </div>`;
+  alertHtml += `<div class="alert-box good">
+    <div class="alert-title">📉 ④ 两周对比 · 从中度以上回落至低于中度（上周≥2mm → 未来&lt;2mm，共${falling.length}处）</div>
+    ${countryLine(falling, x => `${x.name} <span style="color:#fca5a5;">${x.past.toFixed(2)}</span>→<b style="color:#86efac;">${x.fcast.toFixed(2)}</b>`)}
+  </div>`;
+  alertHtml += `<div class="alert-box warning">
+    <div class="alert-title">🔁 ⑤ 两周对比 · 持续中度以上（过去+未来均≥2mm，共${both.length}处）</div>
+    ${countryLine(both, x => `${x.name} ${x.past.toFixed(2)}→${x.fcast.toFixed(2)} ${x.fcast > x.past ? '<span style="color:#fca5a5;">↑增多</span>' : x.fcast < x.past ? '<span style="color:#86efac;">↓减少</span>' : '<span style="color:#94a3b8;">→持平</span>'}`)}
+  </div>`;
+
+  let tableHtml = `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">
+    📉 环比 = 未来7天预报夜间均雨 vs 过去7天实况夜间均雨（mm/晚）。有效日期不足5天时不计算周均值或趋势。
+  </div>
+  <div class="rain-table-wrap" style="max-height:520px;overflow-y:auto;">
+  <table class="prov-rank-table">
+    <thead><tr>
+      <th>国家/地区</th><th>地点</th><th>等级</th><th>过去7天均雨</th><th>未来7天均雨</th><th>环比变化</th><th>趋势判断</th>
+    </tr></thead><tbody>`;
+
+  const avgCell = (v, n) => v == null
+    ? `<span style="color:#94a3b8;">暂无数据</span><div style="font-size:10px;color:#64748b;">有效${n || 0}/7天</div>`
+    : `${Number(v).toFixed(2)}mm<div style="font-size:10px;color:#64748b;">有效${n || 0}/7天</div>`;
+
+  for (const ck in worldData) {
+    const c = worldData[ck];
+    const locs = c.locations || [];
+    if (!locs.length) continue;
+    const pastLocs = locs.filter(l => l.past_avg != null && Number.isFinite(Number(l.past_avg)));
+    const fcastLocs = locs.filter(l => l.fcast_avg != null && Number.isFinite(Number(l.fcast_avg)));
+    const pastM = validMean(pastLocs.map(l => l.past_avg));
+    const fcastM = validMean(fcastLocs.map(l => l.fcast_avg));
+    const chgM = pastM != null && fcastM != null
+      ? (pastM > 0 ? ((fcastM - pastM) / pastM * 100) : (fcastM > 0 ? 999.9 : 0))
+      : null;
+    const chgMColor = chgM == null ? '#94a3b8' : chgM > 20 ? '#fca5a5' : chgM < -20 ? '#86efac' : '#fde68a';
+    const chgMStr = chgM == null ? '—' : chgM === 999.9 ? '由零转雨' : (chgM > 0 ? '+' : '') + chgM.toFixed(0) + '%';
+    const aggregateTrend = chgM == null ? '历史实况不足，无法比较' :
+      chgM > 20 ? '🔴 雨量增多' : chgM < -20 ? '🟢 雨量减少' : '⚪ 基本持平';
+    tableHtml += `<tr style="background:rgba(59,130,246,0.08);">
+      <td class="prov-name" colspan="2" style="font-weight:700;">${countryDisplay[ck] || ck}
+        <span style="font-size:11px;color:#64748b;font-weight:400;">（${locs.length}个地点）</span></td>
+      <td>—</td>
+      <td>${avgCell(pastM, pastLocs.length)}</td><td>${avgCell(fcastM, fcastLocs.length)}</td>
+      <td style="color:${chgMColor};font-weight:600;">${chgMStr}</td>
+      <td>${aggregateTrend}</td>
+    </tr>`;
+    const sorted = [...locs].sort((a, b) => {
+      const av = a.change_pct == null ? -Infinity : Number(a.change_pct);
+      const bv = b.change_pct == null ? -Infinity : Number(b.change_pct);
+      return bv - av;
+    });
+    for (const l of sorted) {
+      const chg = l.change_pct;
+      const chgStr = chg == null ? '—' : (chg === 999.9 ? '由零转雨' : (chg > 0 ? '+' : '') + Number(chg).toFixed(0) + '%');
+      const chgColor = chg == null ? '#94a3b8' : chg > 20 ? '#fca5a5' : chg < -20 ? '#86efac' : '#94a3b8';
+      const levelBadge = l.level === 'primary' ? '<span class="level-badge primary">核心</span>' :
+                         l.level === 'secondary' ? '<span class="level-badge secondary">次要</span>' :
+                         '<span class="level-badge ref">参考</span>';
+      tableHtml += `<tr>
+        <td style="color:#475569;"></td>
+        <td class="prov-name">${l.name} ${l.region ? '<span style="font-size:10px;color:#475569;">('+l.region+')</span>' : ''}</td>
+        <td>${levelBadge}</td>
+        <td>${avgCell(l.past_avg, l.past_days)}</td>
+        <td>${avgCell(l.fcast_avg, l.fcast_days)}</td>
+        <td style="color:${chgColor};">${chgStr}</td>
+        <td>${l.trend_icon || '⚪'} ${l.trend || '暂无数据'}</td>
+      </tr>`;
+    }
+  }
+  tableHtml += `</tbody></table></div>`;
+  return alertHtml + tableHtml;
+}
+
+// ============================================================
+//  THAILAND VIEW
+// ============================================================
+async function loadThailand() {
+  const container = document.getElementById('view-thailand');
+  try {
+    const [rainResp, analysisResp] = await Promise.all([
+      fetch('all_thailand_night_rain.json?_t=' + Date.now()),
+      fetch('analysis_data.json?_t=' + Date.now())
+    ]);
+    if (!rainResp.ok) throw new Error('降雨数据 HTTP ' + rainResp.status);
+    const data = await rainResp.json();
+    let analysis = null;
+    if (analysisResp.ok) {
+      analysis = await analysisResp.json();
+    }
+    renderThailand(container, data, analysis);
+  } catch (e) {
+    container.innerHTML = `<div class="error-state">
+      <div style="font-size:40px;margin-bottom:8px;">⚠️</div>
+      <div>数据加载失败: ${e.message}</div>
+      ${loadFailHint()}
+    </div>`;
+  }
+}
+
+// 加载失败时的排查指引（区分 file:// 直开、服务未启动、缓存三种常见原因）
+function loadFailHint() {
+  if (location.protocol === 'file:') {
+    return `<div style="font-size:13px;color:#94a3b8;margin-top:8px;line-height:1.7;">
+      当前是 <b>file://</b> 直接打开文件，浏览器禁止读取同目录 JSON。<br>
+      请改用 <b>http://127.0.0.1:8899/index.html</b> 打开。</div>`;
+  }
+  return `<div style="font-size:13px;color:#94a3b8;margin-top:8px;line-height:1.7;">
+    排查：① 确认本地服务在运行（项目目录执行 <code>python start_web.py --skip-fetch</code>）；
+    ② 按 <b>Ctrl+F5</b> 强制刷新清缓存；③ 检查 JSON 文件是否与 index.html 在同一目录。</div>`;
+}
+
+function renderThailand(container, data, analysis) {
+  const systemToday = getDateForOffset(7); // 泰国当地日期
+  const today = data.today && data.today > systemToday ? data.today : systemToday;
+  const _thUpdatedAt = data.updated ? Date.parse(data.updated) : NaN;
+  const _thStale = (!!data.today && data.today < systemToday) ||
+    (Number.isFinite(_thUpdatedAt) && Date.now() - _thUpdatedAt > 36 * 3600000);
+
+  // ---- 数据可用性提示：实况缺失时必须明示，绝不用 0 冒充"无雨" ----
+  let _nProv = 0, _nHist = 0, _nFc = 0, _nRetainedFc = 0;
+  if (data.regions) {
+    for (const rk in data.regions) {
+      for (const pk in data.regions[rk].provinces) {
+        const pv = data.regions[rk].provinces[pk];
+        _nProv++;
+        if (pv.history && Object.values(pv.history).filter(r => r && r.night_total != null && Number.isFinite(Number(r.night_total))).length >= 5) _nHist++;
+        if (pv.forecast && Object.values(pv.forecast).filter(r => r && r.night_total != null && Number.isFinite(Number(r.night_total))).length >= 5) _nFc++;
+        if (pv.forecast_status === 'retained_previous' ||
+            (pv.forecast_status === 'partial' && pv.forecast_note)) _nRetainedFc++;
+      }
+    }
+  }
+  window.__thHistMissing = (_nProv - _nHist);
+  window.__thProv = _nProv;
+  window.__thHist = _nHist;
+  window.__thFc = _nFc;
+
+  // Build date list
+  const allDates = [];
+  const seen = new Set();
+  if (data.regions) {
+    for (const rk in data.regions) {
+      const rd = data.regions[rk];
+      for (const pk in rd.provinces) {
+        const pv = rd.provinces[pk];
+        for (const hd in pv.history) { if (!seen.has(hd)) { allDates.push(hd); seen.add(hd); } }
+        for (const fd in pv.forecast) { if (!seen.has(fd)) { allDates.push(fd); seen.add(fd); } }
+        break;
+      }
+      break;
+    }
+  }
+  allDates.sort();
+
+  // Statistics
+  let totalProvinces = 0;
+  const regProvinces = {};
+  for (const rk in data.regions) {
+    regProvinces[rk] = Object.keys(data.regions[rk].provinces);
+    totalProvinces += regProvinces[rk].length;
+  }
+
+  // Tonight stats: missing values do not count as dry; average includes all valid provinces, including 0mm.
+  let tonightRainCount = 0, tonightTotal = 0, tonightHeavy = 0, tonightValid = 0, tonightMissing = 0;
+  for (const rk in data.regions) {
+    for (const pk in data.regions[rk].provinces) {
+      const pv = data.regions[rk].provinces[pk];
+      const f = (pv.forecast || {})[today];
+      if (!f || f.night_total == null || !Number.isFinite(Number(f.night_total))) {
+        tonightMissing++;
+        continue;
+      }
+      const mm = Number(f.night_total);
+      tonightValid++;
+      tonightTotal += mm;
+      if (mm > 0) tonightRainCount++;
+      if (mm >= 5) tonightHeavy++;
+    }
+  }
+  const tonightAvg = tonightValid > 0 ? (tonightTotal / tonightValid) : null;
+
+  // ---- Build Analysis Sections ----
+  let analysisHtml = '';
+  if (analysis && analysis.thailand) {
+    const ta = analysis.thailand;
+    // Threshold section
+    analysisHtml += `<div class="analysis-section">
+      <div class="analysis-header" onclick="toggleRegion(this)">
+        <h2>📋 割胶降雨阈值说明</h2>
+        <span class="toggle-icon">▸</span>
+      </div>
+      <div class="analysis-body">${buildThresholdSection()}</div>
+    </div>`;
+
+    // Weighted open-tapping ratio
+    if (ta.daily_weighted_open) {
+      analysisHtml += `<div class="analysis-section">
+        <div class="analysis-header" onclick="toggleRegion(this)">
+          <h2>📊 加权可开割占比 <span style="font-size:12px;color:#64748b;font-weight:400;">基于${(ta.total_production_tons/10000).toFixed(0)}万吨/年产量</span></h2>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="analysis-body open">${buildRatioChart(ta.daily_weighted_open, today)}</div>
+      </div>`;
+    }
+
+    // Region production overview
+    analysisHtml += `<div class="analysis-section">
+      <div class="analysis-header" onclick="toggleRegion(this)">
+        <h2>🏭 产区产量概况 <span style="font-size:12px;color:#64748b;font-weight:400;">按区域统计</span></h2>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="analysis-body open">${buildRegionProdGrid(ta.regions)}</div>
+    </div>`;
+
+    // Alerts
+    const alertsHtml = buildAlertSection(ta.regions);
+    if (alertsHtml) {
+      analysisHtml += `<div class="analysis-section">
+        <div class="analysis-header" onclick="toggleRegion(this)">
+          <h2>⚠️ 降雨趋势预警 <span style="font-size:12px;color:#64748b;font-weight:400;">未来7天夜雨 vs 过去7天</span></h2>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="analysis-body open">${alertsHtml}</div>
+      </div>`;
+    }
+
+    // Province ranking
+    analysisHtml += `<div class="analysis-section">
+      <div class="analysis-header" onclick="toggleRegion(this)">
+        <h2>🏆 各府产量排名 <span style="font-size:12px;color:#64748b;font-weight:400;">含降雨趋势（产量递减）</span></h2>
+        <span class="toggle-icon">▸</span>
+      </div>
+      <div class="analysis-body">${buildProvRanking(ta.regions)}</div>
+    </div>`;
+  }
+
+  // ---- Build Region HTML ----
+  let regionHtml = '';
+  const regionOrder = ['泰南', '泰东北', '泰北', '泰中/其他'];
+  const regionEmojiMap = { '泰南': '🌴', '泰东北': '🌾', '泰北': '⛰️', '泰中/其他': '🏞️' };
+
+  for (const rk of regionOrder) {
+    if (!data.regions[rk]) continue;
+    const rd = data.regions[rk];
+    const pKeys = Object.keys(rd.provinces).sort((a, b) => rd.provinces[a].zh.localeCompare(rd.provinces[b].zh));
+
+    let regRain = 0, regHeavy = 0, regCount = pKeys.length, regValid = 0;
+    for (const pk of pKeys) {
+      const f = (rd.provinces[pk].forecast || {})[today];
+      if (!f || f.night_total == null || !Number.isFinite(Number(f.night_total))) continue;
+      const mm = Number(f.night_total);
+      regValid++;
+      if (mm > 0) regRain++;
+      if (mm >= 5) regHeavy++;
+    }
+
+    // Sort provinces by production descending if analysis available
+    let sortedPKeys = [...pKeys];
+    if (analysis && analysis.thailand && analysis.thailand.regions) {
+      const prodMap = {};
+      for (const p of analysis.thailand.regions[rk]?.provinces || []) {
+        prodMap[p.name] = p.production_tons || 0;
+      }
+      sortedPKeys.sort((a, b) => {
+        const an = a.replace('府','');
+        const bn = b.replace('府','');
+        return (prodMap[bn] || 0) - (prodMap[an] || 0);
+      });
+    }
+
+    let provCards = '';
+    for (const pk of sortedPKeys) {
+      const pv = rd.provinces[pk];
+      // Look up production
+      let prodStr = '';
+      if (analysis && analysis.thailand && analysis.thailand.regions) {
+        const pname = pk.replace('府','');
+        for (const p of analysis.thailand.regions[rk]?.provinces || []) {
+          if (p.name === pname) {
+            if (p.production_tons) {
+              prodStr = `<span class="prod-tag">${(p.production_tons/10000).toFixed(1)}万吨</span>`;
+            }
+            break;
+          }
+        }
+      }
+      provCards += `<div class="prov-card">
+        <div class="prov-title"><span>${pv.zh} (${pv.en})</span> ${prodStr}</div>
+        ${buildLocationTable(pv, allDates, today)}
+      </div>`;
+    }
+
+    regionHtml += `
+      <div class="region-section">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div>
+            <h2>${regionEmojiMap[rk]} ${rk} <span class="count">${regCount}府 · 今夜有雨${regRain}府 · 重度+${regHeavy}府 · 有效${regValid}府</span></h2>
+          </div>
+          <span class="toggle-icon">▾</span>
+        </div>
+        <div class="region-body open">
+          ${provCards}
+        </div>
+      </div>`;
+  }
+
+  // ---- Compile All ----
+  const _missingHist = window.__thHistMissing || 0;
+  const _banner = _missingHist > 0 ? `
+    <div style="margin:10px 0;padding:10px 14px;border:1px solid #f59e0b;
+                border-left:4px solid #f59e0b;border-radius:6px;background:#fffbeb;
+                color:#7c2d12;font-size:13px;line-height:1.7;">
+      <b>⚠️ 实况数据缺失提示</b><br>
+      过去 7 天再分析实况（ERA5）有效日期不足5天：<b>${_missingHist}/${window.__thProv}</b> 个府无法形成可靠周均值。
+      可能与 API 配额、数据延迟或请求失败有关；缺失不代表无雨。<br>
+      本页历史实况显示「暂无数据」，不会以 0mm 冒充无降雨；今日及未来数据按预报单独标记。
+      当前可用预报：<b>${window.__thFc}/${window.__thProv}</b> 个府。
+    </div>` : '';
+  const _thStaleBanner = _thStale ? `
+    <div style="margin:10px 0;padding:10px 14px;border:1px solid #f59e0b;border-radius:6px;background:#fffbeb;color:#7c2d12;font-size:13px;">
+      ⚠️ 泰国天气文件已过期或日期落后于泰国当地今天（文件日期 ${data.today || '未知'}；当前按 ${systemToday} 计算）。请先刷新天气数据，再使用“今夜”判断。
+    </div>` : '';
+  const _thForecastBanner = ((window.__thFc || 0) < (window.__thProv || 0) || _nRetainedFc > 0) ? `
+    <div style="margin:10px 0;padding:10px 14px;border:1px solid #f59e0b;border-radius:6px;background:#fffbeb;color:#7c2d12;font-size:13px;">
+      ⚠️ ${((window.__thProv || 0) - (window.__thFc || 0)) > 0 ? `有 ${window.__thProv - window.__thFc}/${window.__thProv} 个府缺少预报数据；这些地点不计为“无雨”。` : ''}
+      ${_nRetainedFc > 0 ? `${_nRetainedFc} 个府的部分预报日期沿用了上次成功数据，可能不是最新值。` : ''}
+    </div>` : '';
+
+  container.innerHTML = `
+    ${_banner}
+    ${_thStaleBanner}
+    ${_thForecastBanner}
+    <div class="header">
+      <h1>🌏 泰国全<span>77</span>府 · 夜间降雨监测</h1>
+      <div class="meta">
+        <span class="live">● ${data.updated || '—'}</span>
+        &nbsp;数据范围: <strong>${fmtDate(allDates[0])} ~ ${fmtDate(allDates[allDates.length-1])}</strong>
+        &nbsp;·&nbsp; ${totalProvinces}府
+      </div>
+    </div>
+
+    ${analysisHtml}
+
+    <div class="legend">
+      <span style="font-size:12px;color:#64748b;font-weight:500;margin-right:6px;">🌧 割胶降雨阈值:</span>
+      <span class="legend-item"><span class="legend-swatch safe"></span>&lt;0.5mm 安全</span>
+      <span class="legend-item"><span class="legend-swatch light"></span>0.5~2mm 轻度</span>
+      <span class="legend-item"><span class="legend-swatch moderate"></span>2~5mm 中度</span>
+      <span class="legend-item"><span class="legend-swatch heavy"></span>5~10mm 重度</span>
+      <span class="legend-item"><span class="legend-swatch extreme"></span>&gt;10mm 极端</span>
+      <span style="margin-left:12px;font-size:12px;color:#475569;">
+        府名旁显示年产量 · 排序默认按产量降序 · 点击标题可折叠
+      </span>
+    </div>
+
+    <div class="summary-bar">
+      <div class="summary-card">
+        <div class="label">🌙 今夜降雨</div>
+        <div class="value">${tonightRainCount}/${tonightValid} 有效府</div>
+        <div class="sub">有效数据覆盖 ${tonightValid}/${totalProvinces} 府 · 有雨占比 ${tonightValid ? (tonightRainCount/tonightValid*100).toFixed(0) + '%' : '—'} · 均值 ${tonightAvg == null ? '—' : tonightAvg.toFixed(1)}mm</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">🔴 今夜重度以上</div>
+        <div class="value">${tonightHeavy} 府</div>
+        <div class="sub">≥5mm 不宜割胶</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">📅 数据天数</div>
+        <div class="value">${allDates.length} 天</div>
+        <div class="sub">历史 → 预报 · 今夜暂无数据 ${tonightMissing} 府</div>
+      </div>
+    </div>
+    ${regionHtml}
+    <div style="text-align:center;padding:20px 0;color:#334155;font-size:12px;">
+      每府展示夜间 00:00-06:00 逐小时降雨 · 数据源: Open-Meteo API · 产量数据: 泰国67府天胶年产量统计
+    </div>`;
+}
+
+// ============================================================
+//  WORLD VIEW
+// ============================================================
+async function loadWorld() {
+  const container = document.getElementById('view-world');
+  try {
+    const [resp, analysisResp] = await Promise.all([
+      fetch('world_rubber_weather.json?_t=' + Date.now()),
+      fetch('analysis_data.json?_t=' + Date.now())
+    ]);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    let analysis = null;
+    if (analysisResp.ok) {
+      analysis = await analysisResp.json();
+    }
+    renderWorld(container, data, analysis);
+  } catch (e) {
+    container.innerHTML = `<div class="error-state">
+      <div style="font-size:40px;margin-bottom:8px;">⚠️</div>
+      <div>数据加载失败: ${e.message}</div>
+      ${loadFailHint()}
+    </div>`;
+  }
+}
+
+function getDateForOffset(offsetHours) {
+  const off = (offsetHours === null || offsetHours === undefined || offsetHours === '')
+    ? 7 : Number(offsetHours);
+  const safeOff = Number.isFinite(off) ? off : 7;
+  // Date.now() 是绝对时间戳；转目标当地日期时只加目标 UTC 偏移，
+  // 不应再叠加浏览器本地时区偏移。
+  return new Date(Date.now() + safeOff * 3600000).toISOString().slice(0, 10);
+}
+
+function getCountryToday(cv) {
+  return getDateForOffset(cv && cv.utc_offset);
+}
+
+function getLocationToday(location, region, country) {
+  const offset = location && location.utc_offset != null ? location.utc_offset :
+    (region && region.utc_offset != null ? region.utc_offset :
+      (country && country.utc_offset != null ? country.utc_offset : 7));
+  return getDateForOffset(offset);
+}
+
+function renderWorld(container, data, analysis) {
+  const countries = data.countries;
+  const countryKeys = Object.keys(countries);
+
+  let totalLocs = 0, _wHist = 0, _wForecastMissing = 0, _wRetainedForecast = 0;
+  for (const ck of countryKeys) {
+    const cv = countries[ck];
+    const _buckets = [];
+    if (cv.regions) {
+      for (const rk in cv.regions) _buckets.push(cv.regions[rk].locations);
+    }
+    if (cv.locations) _buckets.push(cv.locations);
+    for (const b of _buckets) {
+      for (const lk in b) {
+        const loc = b[lk] || {};
+        totalLocs++;
+        if (loc.history && Object.values(loc.history).filter(r => r && r.night_total != null && Number.isFinite(Number(r.night_total))).length >= 5) _wHist++;
+        if (!loc.forecast || Object.values(loc.forecast).filter(r => r && r.night_total != null && Number.isFinite(Number(r.night_total))).length < 5) _wForecastMissing++;
+        if (loc.forecast_status === 'retained_previous' ||
+            (loc.forecast_status === 'partial' && loc.forecast_note)) _wRetainedForecast++;
+      }
+    }
+  }
+  window.__wHist = _wHist;
+  window.__wTotal = totalLocs;
+  window.__wForecastMissing = _wForecastMissing;
+  window.__wRetainedForecast = _wRetainedForecast;
+
+  const countryEmoji = {
+    '科特迪瓦': '🇨🇮', '印尼': '🇮🇩', '马来西亚': '🇲🇾',
+    '越南': '🇻🇳', '老挝': '🇱🇦', '缅甸': '🇲🇲', '柬埔寨': '🇰🇭',
+    '中国云南': '🇨🇳', '中国海南': '🇨🇳'
+  };
+  const countryDisplay = {
+    '科特迪瓦': '科特迪瓦', '印尼': '印度尼西亚', '马来西亚': '马来西亚',
+    '越南': '越南', '老挝': '老挝', '缅甸': '缅甸', '柬埔寨': '柬埔寨',
+    '中国云南': '中国 · 云南', '中国海南': '中国 · 海南'
+  };
+
+  // Calculate world-wide stats for the analysis section
+  let worldTonightRain = 0, worldTonightHeavy = 0, worldTonightValid = 0, worldTonightMissing = 0;
+  for (const ck of countryKeys) {
+    const cv = countries[ck];
+    if (cv.regions) {
+      for (const rk in cv.regions) {
+        const rv = cv.regions[rk];
+        for (const lk in rv.locations) {
+          const lv = rv.locations[lk];
+          const todayLoc = getLocationToday(lv, rv, cv);
+          const lt = (lv.forecast || {})[todayLoc] || {};
+          if (lt.night_total == null || !Number.isFinite(Number(lt.night_total))) { worldTonightMissing++; continue; }
+          worldTonightValid++;
+          if (Number(lt.night_total) > 0) worldTonightRain++;
+          if (Number(lt.night_total) >= 5) worldTonightHeavy++;
+        }
+      }
+    } else {
+      for (const lk in (cv.locations || {})) {
+        const lv = cv.locations[lk];
+        const todayLoc = getLocationToday(lv, null, cv);
+        const lt = (lv.forecast || {})[todayLoc] || {};
+        if (lt.night_total == null || !Number.isFinite(Number(lt.night_total))) { worldTonightMissing++; continue; }
+        worldTonightValid++;
+        if (Number(lt.night_total) > 0) worldTonightRain++;
+        if (Number(lt.night_total) >= 5) worldTonightHeavy++;
+      }
+    }
+  }
+
+  let countryHtml = '';
+  let first = true;
+
+  for (const ck of countryKeys) {
+    const cv = countries[ck];
+    const emj = countryEmoji[ck] || '🌍';
+
+    const locEntries = [];
+    let locRain = 0, locHeavy = 0, locCount = 0;
+    let regionBlocks = [];
+
+    if (cv.regions) {
+      for (const rk in cv.regions) {
+        const rv = cv.regions[rk];
+        const locs = Object.keys(rv.locations);
+        locCount += locs.length;
+
+        let locCards = '';
+        for (const lk of locs) {
+          const lv = rv.locations[lk];
+          const todayLoc = getLocationToday(lv, rv, cv);
+          const allDates = getLocationDates(lv);
+          const lt = (lv.forecast || {})[todayLoc] || {};
+
+          if (lt.night_total != null && Number.isFinite(Number(lt.night_total)) && Number(lt.night_total) > 0) {
+            locRain++; if (Number(lt.night_total) >= 5) locHeavy++;
+          }
+
+          const levelBadge = lv.level === 'primary' ? '<span class="level-badge primary">核心</span>' :
+                             lv.level === 'secondary' ? '<span class="level-badge secondary">次要</span>' : '';
+          locCards += `<div class="prov-card">
+            <div class="prov-title">
+              <span>${lk} (${lv.en}) ${levelBadge} <span style="font-size:10px;color:#475569;font-weight:400;">${lv.area || ''}</span></span>
+            </div>
+            ${buildLocationTable(lv, allDates, todayLoc)}
+          </div>`;
+        }
+
+        regionBlocks.push(`
+          <div class="sub-region-header">📍 ${rk} ${rv.note || ''}</div>
+          ${locCards}
+        `);
+      }
+    } else {
+      const locs = Object.keys(cv.locations);
+      locCount = locs.length;
+      let locCards = '';
+
+      for (const lk of locs) {
+        const lv = cv.locations[lk];
+        const todayLoc = getLocationToday(lv, null, cv);
+        const allDates = getLocationDates(lv);
+        const lt = (lv.forecast || {})[todayLoc] || {};
+
+        if (lt.night_total != null && Number.isFinite(Number(lt.night_total)) && Number(lt.night_total) > 0) {
+          locRain++; if (Number(lt.night_total) >= 5) locHeavy++;
+        }
+
+        const levelBadge = lv.level === 'primary' ? '<span class="level-badge primary">核心</span>' :
+                           lv.level === 'secondary' ? '<span class="level-badge secondary">次要</span>' :
+                           '<span class="level-badge ref">参考</span>';
+        locCards += `<div class="prov-card">
+          <div class="prov-title">
+            <span>${lk} (${lv.en}) ${levelBadge} <span style="font-size:10px;color:#475569;font-weight:400;">${lv.area || ''}</span></span>
+          </div>
+          ${buildLocationTable(lv, allDates, todayLoc)}
+        </div>`;
+      }
+      regionBlocks.push(locCards);
+    }
+
+    const seasonInfo = cv.rubber_season ? `<span style="font-size:11px;color:#475569;display:block;margin-top:2px;">${cv.rubber_season}</span>` : '';
+
+    countryHtml += `
+      <div class="country-section">
+        <div class="country-header" onclick="toggleRegion(this)">
+          <div>
+            <h2>${emj} ${countryDisplay[ck]} <span class="count">${locCount}个地点 · 今夜有雨${locRain}处 · 重度+${locHeavy}处</span></h2>
+            ${seasonInfo}
+          </div>
+          <span class="toggle-icon">${first ? '▾' : '▸'}</span>
+        </div>
+        <div class="country-body ${first ? 'open' : ''}">
+          ${regionBlocks.join('\n')}
+        </div>
+      </div>`;
+    first = false;
+  }
+
+  const _wMissing = (window.__wTotal || 0) - (window.__wHist || 0);
+  const _updatedAt = data.updated ? Date.parse(data.updated) : NaN;
+  const _isStale = Number.isFinite(_updatedAt) && (Date.now() - _updatedAt > 36 * 3600000);
+  const _wBanner = _wMissing > 0 ? `
+    <div style="margin:10px 0;padding:10px 14px;border:1px solid #f59e0b;
+                border-left:4px solid #f59e0b;border-radius:6px;background:#fffbeb;
+                color:#7c2d12;font-size:13px;line-height:1.7;">
+      <b>⚠️ 实况数据缺失提示</b><br>
+      过去 7 天再分析实况有效日期不足5天：<b>${_wMissing}/${window.__wTotal}</b> 个地点无法形成可靠周均值。
+      可能与 API 配额、数据延迟或请求失败有关，不能据此判断为无雨。<br>
+      缺失部分一律显示<b>「暂无数据」</b>，不以 0mm 代替；趋势对比将跳过历史实况不足的地点。
+    </div>` : '';
+  const _wForecastBanner = (_wForecastMissing > 0 || _wRetainedForecast > 0) ? `
+    <div style="margin:10px 0;padding:10px 14px;border:1px solid #f59e0b;
+                border-left:4px solid #f59e0b;border-radius:6px;background:#fffbeb;
+                color:#7c2d12;font-size:13px;line-height:1.7;">
+      <b>⚠️ 预报覆盖提示</b><br>
+      ${_wForecastMissing > 0 ? `${_wForecastMissing}/${window.__wTotal} 个地点没有可用预报。` : ''}
+      ${_wRetainedForecast > 0 ? `${_wRetainedForecast} 个地点沿用了上次成功的预报，可能不是最新值。` : ''}
+    </div>` : '';
+  const _wStaleBanner = _isStale ? `
+    <div style="margin:10px 0;padding:10px 14px;border:1px solid #f59e0b;border-radius:6px;background:#fffbeb;color:#7c2d12;font-size:13px;">
+      ⚠️ 全球天气文件已超过36小时未更新（${data.updated}），请刷新数据后再使用“今夜”统计和预报判断。
+    </div>` : '';
+
+  container.innerHTML = `
+    ${_wBanner}
+    ${_wForecastBanner}
+    ${_wStaleBanner}
+    <div class="header">
+      <h1>🌍 其他主产区天气状况</h1>
+      <div class="meta">
+        <span class="live">● ${data.updated || '—'}</span>
+        &nbsp;·&nbsp; ${countryKeys.length}个国家/地区 · ${totalLocs}个代表地点
+      </div>
+    </div>
+    <div class="summary-bar">
+      <div class="summary-card"><div class="label">🌧 今夜有雨</div>
+        <div class="value">${worldTonightRain}/${worldTonightValid || 0} 处</div>
+        <div class="sub">按有效预报统计；暂无数据 ${worldTonightMissing} 处</div></div>
+      <div class="summary-card"><div class="label">🔴 今夜重度以上</div>
+        <div class="value">${worldTonightHeavy} 处</div><div class="sub">≥5mm</div></div>
+      <div class="summary-card"><div class="label">📡 实况覆盖</div>
+        <div class="value">${window.__wHist || 0}/${window.__wTotal || 0} 处</div><div class="sub">过去7天历史实况</div></div>
+    </div>
+
+    <!-- World analysis overview -->
+    <div class="analysis-section">
+      <div class="analysis-header" onclick="toggleRegion(this)">
+        <h2>📋 割胶降雨阈值说明</h2>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="analysis-body open">${buildThresholdSection()}</div>
+    </div>
+
+    <div class="analysis-section">
+      <div class="analysis-header" onclick="toggleRegion(this)">
+        <h2>⚠️ 降雨趋势预警与下周环比分析 <span style="font-size:12px;color:#64748b;font-weight:400;">未来7天夜雨 vs 过去7天</span></h2>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="analysis-body open">${buildWorldTrendAnalysis(deriveWorldTrendData(data))}</div>
+    </div>
+
+    <div class="legend">
+      <span style="font-size:12px;color:#64748b;font-weight:500;margin-right:6px;">🌧 割胶降雨阈值:</span>
+      <span class="legend-item"><span class="legend-swatch safe"></span>&lt;0.5mm 安全</span>
+      <span class="legend-item"><span class="legend-swatch light"></span>0.5~2mm 轻度</span>
+      <span class="legend-item"><span class="legend-swatch moderate"></span>2~5mm 中度</span>
+      <span class="legend-item"><span class="legend-swatch heavy"></span>5~10mm 重度</span>
+      <span class="legend-item"><span class="legend-swatch extreme"></span>&gt;10mm 极端</span>
+      <span style="margin-left:12px;font-size:12px;color:#475569;">
+        核心/次要 标记产区等级 · 点击国家标题可折叠
+      </span>
+    </div>
+    <div class="summary-bar">
+      <div class="summary-card">
+        <div class="label">🌙 今夜有雨</div>
+        <div class="value">${worldTonightRain}/${totalLocs} 处</div>
+        <div class="sub">占比 ${(worldTonightRain/totalLocs*100).toFixed(0)}%</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">🔴 今夜重度以上</div>
+        <div class="value">${worldTonightHeavy} 处</div>
+        <div class="sub">≥5mm 不宜割胶</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">🗺️ 覆盖区域</div>
+        <div class="value">${countryKeys.length}</div>
+        <div class="sub">个国家/地区 · ${totalLocs}个代表地点</div>
+      </div>
+    </div>
+    ${countryHtml}
+    <div style="text-align:center;padding:20px 0;color:#334155;font-size:12px;">
+      各地点按当地时间00:00-06:00统计逐小时降雨 · 数据源: Open-Meteo API<br>
+      覆盖: 科特迪瓦、印尼、马来西亚、越南、老挝、柬埔寨、缅甸、云南、海南
+    </div>`;
+}
+
+// ============================================================
+//  V2.0 历史降雨分析 —— 通用组件
+// ============================================================
+const HAS = v => (v !== null && v !== undefined && v !== '');
+const NA = '暂无数据';
+
+function nfmt(v, d) {
+  if (!HAS(v)) return NA;
+  const num = Number(v);
+  if (isNaN(num)) return NA;
+  return num.toFixed(d === undefined ? 1 : d);
+}
+function nfmtU(v, unit, d) {
+  return HAS(v) ? nfmt(v, d) + (unit || '') : NA;
+}
+function sec(id, title, body, open, subtitle) {
+  return `<div class="analysis-section">
+    <div class="analysis-header" onclick="toggleRegion(this)">
+      <h2>${title}${subtitle ? ` <span style="font-size:11px;color:#64748b;font-weight:400;">${subtitle}</span>` : ''}</h2>
+      <span class="toggle-icon">${open ? '▾' : '▸'}</span>
+    </div>
+    <div class="analysis-body ${open ? 'open' : ''}">${body}</div>
+  </div>`;
+}
+function emptyState(msg) {
+  return `<div style="text-align:center;padding:40px 10px;color:#475569;">
+    <div style="font-size:36px;margin-bottom:10px;">📭</div>
+    <div style="font-size:13px;">${msg}</div>
+  </div>`;
+}
+function colChart(items, opt) {
+  opt = opt || {};
+  const vals = items.map(i => (HAS(i.value) ? Math.abs(i.value) : 0));
+  const max = Math.max.apply(null, vals.concat([opt.min || 1]));
+  return `<div class="chart-wrap"><div class="col-chart">${items.map(i => {
+    const h = HAS(i.value) ? Math.max((Math.abs(i.value) / max) * 100, 0.6) : 0;
+    const cls = HAS(i.value) ? (i.cls || '') : 'base';
+    const tip = `${i.label} ${HAS(i.value) ? Number(i.value).toFixed(1) + (opt.unit || 'mm') : NA}`;
+    return `<div class="col-item" title="${tip}">
+      <div class="col-val">${HAS(i.value) ? Number(i.value).toFixed(opt.dec === undefined ? 0 : opt.dec) : '--'}</div>
+      <div class="col-bar ${cls}" style="height:${h}%"></div>
+      <div class="col-lab ${opt.hlabel ? 'h' : ''}">${i.label}</div>
+    </div>`;
+  }).join('')}</div></div>`;
+}
+function barRow(label, value, max, cls, text) {
+  const pct = HAS(value) && max ? Math.min(Math.abs(value) / max * 100, 100) : 0;
+  return `<div class="bar-row">
+    <div class="bar-lab">${label}</div>
+    <div class="bar-track"><div class="bar-fill ${cls || ''}" style="width:${pct}%"></div></div>
+    <div class="bar-val">${text || (HAS(value) ? Number(value).toFixed(1) : NA)}</div>
+  </div>`;
+}
+function anomChip(pct) {
+  if (!HAS(pct)) return `<span class="anom-chip none">${NA}</span>`;
+  const v = Number(pct);
+  const cls = v >= 8 ? 'wet' : (v <= -8 ? 'dry' : 'flat');
+  const sign = v > 0 ? '+' : '';
+  return `<span class="anom-chip ${cls}">${sign}${v.toFixed(0)}%</span>`;
+}
+function anomCls(pct) {
+  if (!HAS(pct)) return 'flat';
+  const v = Number(pct);
+  return v >= 8 ? '' : (v <= -8 ? 'dry' : 'flat');
+}
+function kv(k, v) { return `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+function histTable(cols, rows) {
+  return `<div style="overflow-x:auto;"><table class="hist-table">
+    <thead><tr>${cols.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r, ri) => `<tr>${cols.map(c => `<td>${c.fmt ? c.fmt(r, ri) : (HAS(r[c.k]) ? r[c.k] : NA)}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function srcNote(txt) { return `<div class="hist-note">${txt}</div>`; }
+
+// ---- 窗口同期表格：全国 + 四大区 ----
+function windowTable(groups) {
+  const cols = [
+    { label: '范围', k: 'name' },
+    { label: '统计窗口', k: 'win' },
+    { label: '实况(mm)', k: 'actual', fmt: r => nfmt(r.actual) },
+    { label: '常年(mm)', k: 'base', fmt: r => nfmt(r.base) },
+    { label: '距平(mm)', k: 'diff', fmt: r => (HAS(r.diff) ? (r.diff > 0 ? '+' : '') + nfmt(r.diff) : NA) },
+    { label: '距平(%)', k: 'pct', fmt: r => anomChip(r.pct) },
+    { label: '定性', k: 'word' },
+    { label: '参与地点', k: 'n' },
+  ];
+  const rows = [];
+  const wins = [['近30天', 'recent_30'], ['近90天', 'recent_90'], ['年初至今', 'ytd']];
+  groups.forEach(g => {
+    if (!g.data || !g.data.monthly_climatology) {
+      rows.push({ name: g.name, win: '-', actual: null, base: null, diff: null, pct: null, word: NA, n: 0 });
+      return;
+    }
+    wins.forEach(w => {
+      const s = g.data[w[1]];
+      if (!s || s.value === undefined) return;
+      rows.push({
+        name: g.name, win: w[0], actual: s.value, base: s.base,
+        diff: s.anom_mm, pct: s.anom_pct,
+        word: s.word || (HAS(s.value) ? NA : NA), n: s.n,
+      });
+    });
+  });
+  return histTable(cols, rows);
+}
+
+// ---- 单地点（府/全球地点）窗口同期（含常年基准）----
+function locWindowTable(p) {
+  const wins = [['近30天', 'recent_30'], ['近90天', 'recent_90'], ['年初至今', 'ytd']];
+  const rows = wins.map(w => {
+    const s = p[w[1]] || {};
+    return {
+      win: w[0], actual: s.actual, base: s.base_mean, diff: s.anom_mm,
+      pct: s.anom_pct, word: s.word || NA, rank: HAS(s.pct_rank) ? Number(s.pct_rank).toFixed(0) + '%' : NA,
+      base_years: s.base_years,
+    };
+  });
+  return histTable([
+    { label: '窗口', k: 'win' },
+    { label: '实况(mm)', k: 'actual', fmt: r => nfmt(r.actual) },
+    { label: '常年(mm)', k: 'base', fmt: r => nfmt(r.base) },
+    { label: '距平(mm)', k: 'diff', fmt: r => (HAS(r.diff) ? (r.diff > 0 ? '+' : '') + nfmt(r.diff) : NA) },
+    { label: '距平(%)', k: 'pct', fmt: r => anomChip(r.pct) },
+    { label: '定性', k: 'word' },
+    { label: '同期排位', k: 'rank' },
+    { label: '基准年数', k: 'base_years', fmt: r => (r.base_years || NA) },
+  ], rows);
+}
+
+// ---- 月度气候态图 + 雨日 ----
+function monthlyBlock(mc, title) {
+  if (!mc || !mc.length) return `<div style="color:#475569;font-size:12px;padding:6px 0;">${NA}</div>`;
+  const items = mc.map(m => ({ label: m.month_zh, value: m.mean, cls: '' }));
+  let html = colChart(items, { hlabel: false, unit: 'mm' });
+  const rdmax = Math.max.apply(null, mc.map(m => HAS(m.rain_days) ? m.rain_days : 0).concat([1]));
+  html += `<div style="margin-top:10px;font-size:11px;color:#64748b;">常年雨日（日降雨≥1mm）</div>`;
+  html += mc.map(m => barRow(m.month_zh, m.rain_days, rdmax, '', HAS(m.rain_days) ? Number(m.rain_days).toFixed(0) + '天' : NA)).join('');
+  return html;
+}
+
+// ---- 逐年序列图 ----
+function yearlyBlock(series, baseMean) {
+  if (!series || !series.length) return `<div style="color:#475569;font-size:12px;padding:6px 0;">${NA}</div>`;
+  const items = series.map(s => ({
+    label: String(s.year) + (s.partial ? '*' : ''), value: s.total,
+    cls: HAS(s.anom_pct) ? anomCls(s.anom_pct) : 'base',
+  }));
+  let html = colChart(items, { hlabel: true, unit: 'mm' });
+  const hasPartial = series.some(s => s.partial);
+  html += `<div style="margin-top:6px;font-size:11px;color:#64748b;">
+    <span class="legend-swatch" style="background:#3b82f6;display:inline-block;vertical-align:-2px;"></span> 偏多
+    &nbsp;<span class="legend-swatch" style="background:#f59e0b;display:inline-block;vertical-align:-2px;"></span> 偏少
+    &nbsp;<span class="legend-swatch" style="background:#334155;display:inline-block;vertical-align:-2px;"></span> 无基准/缺数据
+    ${HAS(baseMean) ? `&nbsp;· 常年均值(1991-2020) <b style="color:#94a3b8;">${Number(baseMean).toFixed(0)}mm</b>` : ''}
+    ${hasPartial ? `<br><span class="warn">带 * 的年份缺月（如今年尚未走完、历史数据断点），年总量不完整，勿与完整年直接比较。</span>` : ''}
+  </div>`;
+  html += `<div style="margin-top:8px;overflow-x:auto;"><table class="hist-table">
+    <thead><tr><th>年份</th><th>年雨量(mm)</th><th>距平(%)</th><th>定性</th><th>参与地点</th></tr></thead>
+    <tbody>${series.slice().reverse().slice(0, 15).map(s => `<tr>
+      <td>${s.year}${s.baseline ? ' <span style="color:#475569;font-size:10px;">(基准)</span>' : ''}${s.partial ? ' <span style="color:#f59e0b;font-size:10px;">(未完整)</span>' : ''}</td>
+      <td>${nfmt(s.total)}</td>
+      <td>${anomChip(s.anom_pct)}</td>
+      <td>${s.word || NA}</td>
+      <td>${s.n === undefined ? '-' : s.n}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+  return html;
+}
+
+// ---- 排行榜 ----
+// kind: 'annual' | 'r30' | 'ytd'  —— 决定主排序列取自哪个字段
+const RANK_COLS = {
+  annual: { label: '常年雨量(mm)', get: r => r.annual_mean },
+  r30: { label: '近30天距平(%)', get: r => (r.recent_30 || {}).anom_pct },
+  ytd: { label: '年初至今距平(%)', get: r => (r.ytd || {}).anom_pct },
+};
+function rankTable(rows, kind) {
+  if (!rows || !rows.length) return emptyState('暂无排行数据');
+  const cfg = RANK_COLS[kind] || RANK_COLS.annual;
+  return histTable([
+    { label: '#', k: '_i', fmt: (r, i) => i + 1 },
+    { label: '府/地点', k: 'name' },
+    { label: '所属区域', k: 'region', fmt: r => r.region || r.country || '-' },
+    { label: cfg.label, k: '_main', fmt: r => {
+      const v = cfg.get(r);
+      return kind === 'annual' ? nfmt(v) : anomChip(v);
+    } },
+    { label: '近30天实况(mm)', k: '_r30', fmt: r => nfmt(r.recent_30 && r.recent_30.actual) },
+    { label: '常年同期(mm)', k: '_b30', fmt: r => nfmt(r.recent_30 && r.recent_30.base_mean) },
+    { label: '常年雨量(mm)', k: 'annual_mean', fmt: r => nfmt(r.annual_mean) },
+    { label: '产量(吨)', k: '_prod', fmt: r => (r.production_tons ? Number(r.production_tons).toLocaleString() : NA) },
+  ], rows);
+}
+
+// ============================================================
+//  V2.1 新增：今年 / 去年 / 常年同期 对比组件
+//  口径：三组数据一律按「统一截止日」取相同天数窗口；
+//        未完成月份明确标注；缺数据一律显示「暂无数据」，绝不按 0mm 计入。
+// ============================================================
+function card(label, value, sub) {
+  return `<div class="summary-card"><div class="label">${label}</div>
+    <div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+}
+function covItem(k, v, cls) {
+  return `<div class="cov-item ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+}
+function covPanel(cov, extraName) {
+  if (!cov) return srcNote('该范围暂无覆盖统计信息');
+  const miss = cov.missing_locations || [];
+  const lag = cov.lagging_locations || [];
+  const stale = cov.stale_locations || [];
+  let h = `<div class="cov-panel">
+    ${covItem('应有地点数', cov.n_expected == null ? NA : cov.n_expected)}
+    ${covItem('有效地点数', cov.n_valid == null ? NA : cov.n_valid)}
+    ${covItem('缺失地点数', cov.n_missing == null ? NA : cov.n_missing, cov.n_missing ? 'bad' : '')}
+    ${covItem('更新较慢', cov.n_lagging == null ? NA : cov.n_lagging, cov.n_lagging ? 'warn' : '')}
+    ${covItem('数据已过期', cov.n_stale == null ? NA : cov.n_stale, cov.n_stale ? 'bad' : '')}
+    ${covItem('最后成功更新', cov.last_success_date || NA)}
+    ${covItem('统一截止日', cov.cutoff_date || NA)}
+    ${covItem('权重覆盖', (cov.n_weighted === 0 || cov.weight_coverage_pct == null)
+      ? '不适用（等权）'
+      : Number(cov.weight_coverage_pct).toFixed(1) + '%',
+      cov.weight_coverage_pct != null && cov.weight_coverage_pct < 99 ? 'warn' : '')}
+    ${cov.weight_share_pct != null
+      ? covItem('占全国产量', Number(cov.weight_share_pct).toFixed(1) + '%')
+      : ''}
+  </div>`;
+  if (miss.length) {
+    h += `<div class="hist-note"><b class="warn">缺失地点（${miss.length}）：</b>${miss.join('、')}
+      —— 这些地点显示「暂无今年数据」或「历史基准期不足」，<b>不会按 0mm 计入统计</b>。</div>`;
+  }
+  if (stale.length) {
+    h += `<div class="hist-note"><b class="warn">数据已过期地点（${stale.length}）：</b>${stale.join('、')}
+      —— 近期窗口已置空，不予展示。</div>`;
+  }
+  if (lag.length) {
+    h += `<div class="hist-note"><b>数据更新较慢地点（${lag.length}）：</b>
+      ${lag.slice(0, 14).map(x => `${x.name}（${x.last_date}，落后 ${x.lag_days} 天）`).join('、')}
+      ${lag.length > 14 ? ' 等 ' + lag.length + ' 个' : ''}
+      <br>聚合按<b>统一截止日</b>取数，落后地点既不会拉低也不会抬高累计值。</div>`;
+  }
+  if (!miss.length && !lag.length && !stale.length) {
+    h += `<div class="hist-note">${extraName || '该范围'}所有地点数据齐全，且均更新到统一截止日。</div>`;
+  }
+  return h;
+}
+
+// 分组柱状图：每个月三根柱（今年 / 去年 / 常年同期）
+function multiMonthChart(months, opt) {
+  opt = opt || {};
+  const ty = opt.ty || '今年', ly = opt.ly || '去年';
+  const series = [
+    { k: 'y_target', lab: ty, cls: 'y2026' },
+    { k: 'y_last', lab: ly, cls: 'y2025' },
+    { k: 'base', lab: '常年同期', cls: 'ybase' },
+  ];
+  let mx = 1;
+  (months || []).forEach(m => series.forEach(s => {
+    if (HAS(m[s.k])) mx = Math.max(mx, Math.abs(m[s.k]));
+  }));
+  const bars = (months || []).map(m => {
+    const inner = series.map(s => {
+      const v = m[s.k];
+      const h = HAS(v) ? Math.max(Math.abs(v) / mx * 100, 0.8) : 0;
+      const tip = `${m.month_zh} ${s.lab}：` + (HAS(v) ? Number(v).toFixed(1) + 'mm' : '暂无数据')
+        + (m.status ? ' · ' + m.status : '');
+      return `<div class="mcol-bar ${HAS(v) ? s.cls : 'none'}" style="height:${h}%" title="${tip}"></div>`;
+    }).join('');
+    const star = (m.in_window && m.complete === false) ? '<span style="color:#fbbf24;">*</span>' : '';
+    return `<div class="mcol-group"><div class="mcol-bars">${inner}</div>
+      <div class="mcol-lab">${m.month_zh}${star}</div></div>`;
+  }).join('');
+  return `<div class="chart-wrap"><div class="mcol-chart">${bars}</div></div>
+    <div class="mlegend">
+      <span><i style="background:linear-gradient(180deg,#3b82f6,#1d4ed8);"></i>${ty}</span>
+      <span><i style="background:linear-gradient(180deg,#f59e0b,#b45309);"></i>${ly}</span>
+      <span><i style="background:#475569;"></i>常年同期（1991-2020）</span>
+      <span style="color:#fbbf24;">* 未完成月份，三组均按相同截止日统计</span>
+    </div>`;
+}
+
+// 年度累计曲线（SVG）：今年只画到统一截止日
+function cumLineChart(cum, opt) {
+  opt = opt || {};
+  if (!cum || !cum.length) return emptyState('暂无累计数据');
+  const ty = opt.ty || '今年', ly = opt.ly || '去年';
+  const W = 780, H = 230, PL = 46, PR = 14, PT = 14, PB = 26;
+  const series = [
+    { k: 'cum_target', c: '#3b82f6', lab: ty },
+    { k: 'cum_last', c: '#f59e0b', lab: ly },
+    { k: 'cum_base', c: '#94a3b8', lab: '常年同期' },
+  ];
+  let mx = 1;
+  cum.forEach(r => series.forEach(s => { if (HAS(r[s.k])) mx = Math.max(mx, r[s.k]); }));
+  const n = cum.length;
+  const X = i => PL + (W - PL - PR) * (n > 1 ? i / (n - 1) : 0);
+  const Y = v => PT + (H - PT - PB) * (1 - v / mx);
+  let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block;">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = mx * i / 4, y = Y(v);
+    g += `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-width="1"/>`
+      + `<text x="${PL - 6}" y="${(y + 3).toFixed(1)}" fill="#64748b" font-size="9" text-anchor="end">${v.toFixed(0)}</text>`;
+  }
+  cum.forEach((r, i) => {
+    g += `<text x="${X(i).toFixed(1)}" y="${H - 8}" fill="#64748b" font-size="9" text-anchor="middle">${String(r.month_zh).replace('月', '')}</text>`;
+  });
+  series.forEach(s => {
+    const seg = [];
+    let broke = false;
+    cum.forEach((r, i) => {
+      const v = r[s.k];
+      if (broke) return;
+      if (!HAS(v)) { broke = true; return; }
+      seg.push([X(i).toFixed(1), Y(v).toFixed(1)]);
+    });
+    if (seg.length > 1) {
+      g += `<polyline points="${seg.map(p => p.join(',')).join(' ')}" fill="none" stroke="${s.c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+    seg.forEach(p => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="${s.c}"/>`; });
+  });
+  g += `<text x="${PL}" y="${PT - 3}" fill="#64748b" font-size="9">累计雨量(mm)</text></svg>`;
+  return `<div class="chart-wrap">${g}</div>
+    <div class="mlegend">
+      <span><i style="background:#3b82f6;"></i>${ty}（只画到统一截止日）</span>
+      <span><i style="background:#f59e0b;"></i>${ly}</span>
+      <span><i style="background:#94a3b8;"></i>常年同期（1991-2020）</span>
+    </div>`;
+}
+
+function monthCmpTable(months, ty, ly) {
+  return histTable([
+    { label: '月份', k: 'month_zh' },
+    { label: ty + '(mm)', k: 'y_target', fmt: r => nfmt(r.y_target) },
+    { label: ly + '(mm)', k: 'y_last', fmt: r => nfmt(r.y_last) },
+    { label: '常年同期(mm)', k: 'base', fmt: r => nfmt(r.base) },
+    { label: '距平(mm)', k: 'anom_mm', fmt: r => HAS(r.anom_mm) ? (r.anom_mm > 0 ? '+' : '') + nfmt(r.anom_mm) : NA },
+    { label: '距平(%)', k: 'anom_pct', fmt: r => anomChip(r.anom_pct) },
+    { label: '同比去年(%)', k: 'yoy_pct', fmt: r => (r.yoy_pct == null && r.y_last === 0)
+        ? '<span style="color:#94a3b8;font-size:11px;">去年0mm</span>' : anomChip(r.yoy_pct) },
+    { label: '定性', k: 'word', fmt: r => r.word || NA },
+    { label: '状态', k: 'status', fmt: r => r.status || NA },
+  ], months || []);
+}
+
+function cumTable(cum, ty, ly) {
+  return histTable([
+    { label: '截至月末', k: 'month_zh' },
+    { label: ty + '累计(mm)', k: 'cum_target', fmt: r => nfmt(r.cum_target) },
+    { label: ly + '累计(mm)', k: 'cum_last', fmt: r => nfmt(r.cum_last) },
+    { label: '常年同期累计(mm)', k: 'cum_base', fmt: r => nfmt(r.cum_base) },
+    { label: '差值(mm)', k: '_d', fmt: r => (HAS(r.cum_target) && HAS(r.cum_base))
+        ? ((r.cum_target - r.cum_base) > 0 ? '+' : '') + nfmt(r.cum_target - r.cum_base) : NA },
+  ], (cum || []).filter(r => r.in_window || HAS(r.cum_last)));
+}
+
+// 主对比区块：顶部数字卡 + 月度三组图 + 月度表 + 累计曲线 + 覆盖面板
+function ytdCompareBlock(yc, opt) {
+  opt = opt || {};
+  if (!yc || !yc.months) return emptyState('暂无今年对比数据（该范围历史基准期不足或无有效数据）');
+  const y = yc.ytd || {};
+  const ty = String(yc.target_year || '今年');
+  const ly = String(yc.last_year || '去年');
+  const nm = opt.name || '';
+  // 兜底：老数据可能缺 cutoff_md，用 cutoff_date(YYYY-MM-DD) 现算
+  let _md = yc.cutoff_md;
+  if (!_md && yc.cutoff_date && /^\d{4}-\d{2}-\d{2}$/.test(yc.cutoff_date)) {
+    const _p = yc.cutoff_date.split('-');
+    _md = _p[1] + '-' + _p[2];
+  }
+  const md = (_md || '').replace('-', '月') + '日';
+  const mdMonth = _md ? (parseInt(_md.split('-')[0], 10) + '月') : '';
+  // 兜底：base_years 取窗口内月份的最小有效基准年数
+  let _by = y.base_years;
+  if (_by == null) {
+    const _bs = (yc.months || []).filter(m => m.in_window && m.base_years != null)
+      .map(m => m.base_years);
+    _by = _bs.length ? Math.min.apply(null, _bs) : null;
+  }
+  let h = `<div class="hist-summary">
+    ${card(ty + '年累计<br><span style="font-size:11px;color:#64748b;">截至 ' + (yc.cutoff_date || NA) + '</span>',
+      nfmtU(y.target, ' mm', 0), nm + ' · 统一截止日口径')}
+    ${card(ly + '年同期', nfmtU(y.last, ' mm', 0), '同为 1月1日–' + md)}
+    ${card('常年同期（1991-2020）', nfmtU(y.base, ' mm', 0),
+      '有效基准年数 ' + (_by != null ? _by : NA))}
+    ${card('距平(mm)', HAS(y.anom_mm) ? (y.anom_mm > 0 ? '+' : '') + nfmt(y.anom_mm, 0) : NA, ty + '年 − 常年同期')}
+    ${card('距平(%)', HAS(y.anom_pct) ? anomChip(y.anom_pct) : NA, y.word || '')}
+    ${card('同比' + ly + '年(%)', HAS(y.yoy_pct) ? anomChip(y.yoy_pct) : NA,
+      HAS(y.yoy_mm) ? (y.yoy_mm > 0 ? '+' : '') + nfmt(y.yoy_mm, 0) + ' mm' : '')}
+  </div>`;
+  h += `<div class="cmp-note">
+    <b>口径：</b>三组数据全部按 <b>1月1日 – ${md}</b> 的相同天数窗口统计；
+    其中 ${ty} 年 <b>${mdMonth}</b> 为<b class="warn">未完成月份</b>（仅统计至 ${md}），
+    已按相同截止日截断，不与整月值或常年整年值比较。<br>
+    <b>参与统计：</b>有数据地点 <b>${y.n_input == null ? NA : y.n_input}</b> 个，
+    ${y.method === 'single'
+      ? '单地点序列，<b>不涉及产量加权</b>'
+      : (y.method === 'weighted'
+        ? '真正参与加权 <b>' + (y.n_weighted == null ? NA : y.n_weighted) + '</b> 个，聚合方式 <b>产量加权</b>'
+          + (y.coverage_pct != null ? '，权重覆盖率 <b>' + Number(y.coverage_pct).toFixed(1) + '%</b>' : '')
+        : '聚合方式 <b>等权平均</b>（该范围无产量权重表，<b>非</b>产量加权）')}。<br>
+    <b>缺失处理：</b>缺测日不补零、不按天数放大；缺数据一律显示「暂无数据」，不按 0mm 计入。
+    ${yc.note ? '<br><b>生成口径：</b>' + yc.note : ''}
+  </div>`;
+  h += `<div style="font-size:12px;color:#94a3b8;margin:12px 0 2px;font-weight:600;">月度对比（${ty} / ${ly} / 常年同期）</div>`;
+  h += multiMonthChart(yc.months, { ty: ty + '年', ly: ly + '年' });
+  h += monthCmpTable(yc.months, ty + '年', ly + '年');
+  h += `<div style="font-size:12px;color:#94a3b8;margin:14px 0 2px;font-weight:600;">年度累计曲线</div>`;
+  h += cumLineChart(yc.cumulative, { ty: ty + '年', ly: ly + '年' });
+  h += cumTable(yc.cumulative, ty + '年', ly + '年');
+  h += `<div style="font-size:12px;color:#94a3b8;margin:14px 0 2px;font-weight:600;">数据完整性与缺失提示</div>`;
+  h += covPanel(yc.coverage || opt.coverage, nm);
+  return h;
+}
+
+// ============================================================
+//  V2.0 模块B：泰国77府历史降雨分析
+// ============================================================
+async function loadThaiHistory() {
+  const c = document.getElementById('view-thaihist');
+  try {
+    const resp = await fetch('thailand_history.json?_t=' + Date.now());
+    if (!resp.ok) throw new Error('历史数据 HTTP ' + resp.status);
+    const d = await resp.json();
+    if (!d.available || !d.national || !d.national.monthly_climatology) {
+      c.innerHTML = emptyState('历史数据尚未生成。<br>请先运行 <b>historical_rainfall.py</b> 回填历史数据，再运行 <b>generate_history_analysis.py</b>。');
+      return;
+    }
+    c.innerHTML = renderThaiHistory(d);
+    window.__thaiHistory = d;
+    const sel = document.getElementById('thai-prov-sel');
+    if (sel) {
+      sel.innerHTML = d.provinces
+        .map(p => `<option value="${p.location_id}">${p.region} · ${p.name}${p.available ? '' : '（暂无数据）'}</option>`)
+        .join('');
+      const first = d.provinces.find(p => p.available);
+      sel.value = first ? first.location_id : (d.provinces[0] || {}).location_id;
+      window.__renderProv(sel.value);
+    }
+    const sc = document.getElementById('th-cmp-scope');
+    if (sc && window.__renderThCmp) window.__renderThCmp(sc.value);
+  } catch (e) {
+    c.innerHTML = `<div class="error-state"><div style="font-size:40px;">⚠️</div>
+      <div>历史降雨数据加载失败: ${e.message}</div>
+      <div style="font-size:12px;color:#475569;margin-top:6px;">该模块不影响原有监测功能</div></div>`;
+  }
+}
+
+function renderThaiHistory(d) {
+  const m = d.meta;
+  const groups = [{ name: '全国', data: d.national }].concat(
+    (m.region_order || []).map(rk => ({ name: rk, data: d.regions[rk] })));
+
+  // ---- 概览 ----
+  let html = srcNote(
+    `<b>数据源：</b>${m.source}（${m.source_version}）　·　<b>基准期：</b>${m.baseline[0]}-${m.baseline[1]}　·　` +
+    `<b>历史截止：</b>${m.history_end_date || NA}<br>` +
+    `<b>覆盖：</b>${m.n_provinces_with_data}/${m.n_provinces_total} 个府　·　` +
+    `<b>聚合方式：</b>${m.weighting.method === 'weighted'
+      ? `<span style="color:#86efac;">产量加权</span>（${m.weighting.basis}，覆盖 ${m.weighting.covered_locations}/${m.weighting.total_locations} 府，${m.weighting.covered_pct}%）`
+      : `<span class="warn">等权平均</span>（${m.weighting.note}）`}<br>` +
+    `<b>缺失口径：</b>${m.missing_policy}　·　` +
+    `<b>季节口径：</b>${m.season_definition.note}<br>` +
+    `<b>窗口口径：</b>${m.window_definition.recent_30}；${m.window_definition.recent_90}；${m.window_definition.ytd}；${m.window_definition.baseline}。`);
+
+  const nat = d.national;
+  const w30 = nat.recent_30 || {};
+  html += `<div class="hist-summary">
+    ${`<div class="summary-card"><div class="label">常年平均降雨(1991-2020)</div>
+        <div class="value">${nfmtU(nat.baseline_annual_mean, 'mm', 0)}</div>
+        <div class="sub">全国${nat.method === 'weighted' ? '产量加权' : '等权'}聚合 · ${nat.n_locations}府</div></div>`}
+    ${`<div class="summary-card"><div class="label">近30天实测（${nat.method === 'weighted' ? '产量加权' : '等权'}聚合）</div>
+        <div class="value">${nfmtU(w30.value, 'mm', 0)}</div>
+        <div class="sub">${w30.n || 0} 个府参与统计</div></div>`}
+    ${`<div class="summary-card"><div class="label">今年至今 vs 常年同期</div>
+        <div class="value">${nfmtU((nat.ytd || {}).value, 'mm', 0)}</div>
+        <div class="sub">${m.history_end_date || ''} 截止</div></div>`}
+    ${`<div class="summary-card"><div class="label">最湿年份 / 最干年份</div>
+        <div class="value">${(() => {
+          const s = (nat.annual_series || []).filter(a => HAS(a.total));
+          if (!s.length) return NA;
+          const w = s.reduce((a, b) => b.total > a.total ? b : a);
+          const dr = s.reduce((a, b) => b.total < a.total ? b : a);
+          return `${w.year} / ${dr.year}`;
+        })()}</div>
+        <div class="sub">${(() => {
+          const s = (nat.annual_series || []).filter(a => HAS(a.total));
+          if (!s.length) return '';
+          const w = s.reduce((a, b) => b.total > a.total ? b : a);
+          const dr = s.reduce((a, b) => b.total < a.total ? b : a);
+          return `${Number(w.total).toFixed(0)} / ${Number(dr.total).toFixed(0)} mm`;
+        })()}</div></div>`}
+  </div>`;
+
+  // ---- 0. 今年 vs 去年同期 vs 常年同期（V2.1 核心，可切换范围）----
+  const MAIN_REG = ['泰南', '泰东北'];
+  const scopeOpts = [{ v: '__national__', t: '全国（产量加权）' }]
+    .concat((m.region_order || []).map(rk => ({
+      v: rk,
+      t: rk + (MAIN_REG.indexOf(rk) >= 0 ? ' ★橡胶主产区' : '') + ' · '
+        + (((d.regions[rk] || {}).n_locations) || 0) + '府'
+    })))
+    .concat((d.provinces || []).filter(p => p.available).map(p => ({
+      v: 'prov:' + p.location_id,
+      t: p.region + ' · ' + p.name
+        + (p.weights && p.weights.production_tons ? '' : '（非主要橡胶产区）')
+    })));
+  html += sec('th-yc', '🆕 今年降雨 vs 去年同期 vs 常年同期（统一截止日口径）',
+    `<div class="sel-row"><label>统计范围：</label>
+      <select id="th-cmp-scope" onchange="window.__renderThCmp(this.value)">
+        ${scopeOpts.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}
+      </select>
+      <span style="font-size:11px;color:#64748b;">支持 全国 / 四大区域 / 单个府 切换</span></div>
+     <div id="th-cmp-box"></div>`, true,
+    `截止 ${((m.cutoff || {}).date) || NA} · 覆盖 ${m.n_provinces_with_data}/${m.n_provinces_total} 府`);
+
+  // ---- 1. 全国月度气候态 ----
+  html += sec('th-m1', '📅 全国月度气候态（1991-2020 常年）', monthlyBlock(nat.monthly_climatology), true,
+    `${nat.method === 'weighted' ? '产量加权' : '等权'} · ${nat.n_locations}府`);
+
+  // ---- 2. 逐年雨量与距平 ----
+  html += sec('th-y1', '📈 全国逐年降雨量与常年距平', yearlyBlock(nat.annual_series, nat.baseline_annual_mean), true,
+    `${(nat.annual_series || []).length} 年`);
+
+  // ---- 3. 区域对比 ----
+  let regionHtml = '<div class="hist-grid2">';
+  (m.region_order || []).forEach(rk => {
+    const r = d.regions[rk] || {};
+    if (!r.monthly_climatology) {
+      regionHtml += `<div class="prod-card"><div class="reg-name">${rk}</div>
+        <div class="reg-sub">${NA}</div></div>`;
+      return;
+    }
+    const items = r.monthly_climatology.map(x => ({ label: x.month_zh, value: x.mean }));
+    const ycR = ((r.year_comparison || {}).ytd) || {};
+    regionHtml += `<div class="prod-card">
+      <div class="reg-label">${rk}${MAIN_REG.indexOf(rk) >= 0
+        ? ' <span style="color:#fbbf24;font-size:11px;">★橡胶主产区</span>' : ''} · ${r.n_locations}府</div>
+      <div class="reg-prod">${nfmtU(r.baseline_annual_mean, ' mm', 0)}</div>
+      <div class="reg-sub">常年降雨（1991-2020）</div>
+      <div style="margin-top:8px;font-size:12px;color:#cbd5e1;line-height:1.8;">
+        今年至今 <b style="color:#93c5fd;">${nfmtU(ycR.target, ' mm', 0)}</b><br>
+        常年同期 ${nfmtU(ycR.base, ' mm', 0)}　${anomChip(ycR.anom_pct)}
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">${ycR.word || ''}　同比去年 ${anomChip(ycR.yoy_pct)}</div>
+      </div>
+      <div style="margin-top:8px;">${colChart(items, { hlabel: false, unit: 'mm' })}</div>
+    </div>`;
+  });
+  regionHtml += '</div>';
+  html += sec('th-r1', '🗺️ 四大区域常年降雨对比', regionHtml, true);
+
+  // ---- 4. 历史同期对比 ----
+  html += sec('th-w1', '🔍 历史同期对比（实况 vs 常年同期）',
+    windowTable(groups) + srcNote(
+      '区域/全国为聚合值（按上方聚合方式），单点级对比见下方「按府查询」；<br>' +
+      '常年同期取 1991-2020 同一日历窗口的均值，参与年份数见各地点详情。'), true);
+
+  // ---- 5. 雨季/旱季 ----
+  const season = _thSeason(d);
+  html += sec('th-s1', '🌧️ 雨季 / 旱季逐年演变', season, true,
+    `雨季 ${m.season_definition.rainy_months.join('、')}月 · 旱季 ${m.season_definition.dry_months.join('、')}月`);
+
+  // ---- 6. 排行榜 ----
+  const rk = d.rankings || {};
+  // 橡胶主产区优先：先给出「有产量权重」府的异常榜与产量榜，避免曼谷等非产区喧宾夺主
+  let rankHtml = `<div class="cmp-note"><b>排序原则：</b>以下先展示
+    <b class="warn">橡胶主产区（有产量权重的府）</b>的年初至今异常榜与产量榜，
+    再给出全部 77 府的通用榜单。产量加权与等权平均在上方已分别标注。</div>`;
+  const mainParts = [
+    ['★ 主产区 · 年初至今偏多 TOP10（vs 常年同期）', rk.main_wet_anomaly_ytd, 'ytd'],
+    ['★ 主产区 · 年初至今偏少 TOP10（vs 常年同期）', rk.main_dry_anomaly_ytd, 'ytd'],
+  ];
+  rankHtml += mainParts.map(p =>
+    `<div style="font-size:12px;color:#94a3b8;margin:12px 0 6px;font-weight:600;">${p[0]}</div>
+     ${rankTable(p[1], p[2])}`).join('');
+  rankHtml += `<div style="font-size:12px;color:#94a3b8;margin:14px 0 6px;font-weight:600;">★ 橡胶产量 TOP15 府（供应重点区域）</div>`;
+  rankHtml += histTable([
+    { label: '#', k: '_i', fmt: (r, i) => i + 1 },
+    { label: '府', k: 'name' },
+    { label: '区域', k: 'region' },
+    { label: '橡胶产量(吨)', k: '_prod', fmt: r => (HAS(r.production_tons) ? Number(r.production_tons).toLocaleString() : NA) },
+    { label: '今年至今(mm)', k: '_yt', fmt: r => nfmt((r.ytd || {}).actual) },
+    { label: '距平(%)', k: 'ytd_anom_pct', fmt: r => anomChip(r.ytd_anom_pct) },
+  ], rk.main_by_output || []);
+  const parts = [
+    ['全部府 · 常年最湿 TOP10（1991-2020 均值）', rk.wettest_baseline, 'annual'],
+    ['全部府 · 常年最干 TOP10（1991-2020 均值）', rk.driest_baseline, 'annual'],
+    ['全部府 · 近30天偏多 TOP10（vs 常年同期）', rk.wet_anomaly_30d, 'r30'],
+    ['全部府 · 近30天偏少 TOP10（vs 常年同期）', rk.dry_anomaly_30d, 'r30'],
+    ['全部府 · 年初至今偏多 TOP10（vs 常年同期）', rk.wet_anomaly_ytd, 'ytd'],
+    ['全部府 · 年初至今偏少 TOP10（vs 常年同期）', rk.dry_anomaly_ytd, 'ytd'],
+  ];
+  rankHtml += parts.map(p =>
+    `<div style="font-size:12px;color:#64748b;margin:12px 0 6px;">${p[0]}</div>
+     ${rankTable(p[1], p[2])}`).join('');
+  html += sec('th-rk', '🏆 异常与极值排行榜（主产区优先）', rankHtml, true, '基于历史数据实测');
+
+  // ---- 7. 按府查询 ----
+  html += sec('th-p1', '🔎 按府查询详细历史数据',
+    `<div class="sel-row"><label>选择府：</label>
+      <select id="thai-prov-sel" onchange="window.__renderProv(this.value)"></select></div>
+     <div id="thai-prov-detail"></div>`, true, '77 府全覆盖（缺数据显示暂无数据）');
+
+  // ---- 8. 追溯信息 ----
+  const errs = m.errors || [];
+  html += sec('th-src', '🧾 数据来源、口径与可追溯性',
+    `<div class="kv-grid">
+      ${kv('数据源', m.source)}
+      ${kv('接口/字段', 'archive-api v1 · precipitation_sum')}
+      ${kv('基准期', m.baseline[0] + '-' + m.baseline[1])}
+      ${kv('历史截止日', m.history_end_date || NA)}
+      ${kv('有数据府数', m.n_provinces_with_data + '/' + m.n_provinces_total)}
+      ${kv('权重来源', (m.weighting.source || NA).replace(/\\/g, '/'))}
+    </div>
+    ${histTable([{ label: '口径项', k: 'k' }, { label: '说明', k: 'v' }], [
+      { k: '窗口定义', v: `${m.window_definition.recent_30}；${m.window_definition.recent_90}；${m.window_definition.ytd}` },
+      { k: '常年同期', v: m.window_definition.baseline },
+      { k: '季节口径', v: m.season_definition.note },
+      { k: '缺测处理', v: m.missing_policy },
+      { k: '聚合权重', v: m.weighting.note + '；' + m.weighting.fallback },
+      { k: '权重公式', v: m.weighting.weight_formula || NA },
+      { k: '未匹配产量的府', v: (m.weighting.unmatched_provinces || []).join('、') || '无' },
+      { k: '仅有面积权重的府', v: (m.weighting.area_only_provinces || []).join('、') || '无' },
+      { k: '回填异常', v: errs.length ? errs.map(e => e.location_id).join('、') : '无' },
+    ])}`, false);
+
+  html += `<div style="text-align:center;padding:18px 0;color:#334155;font-size:12px;">
+    历史分析基于 ERA5 再分析日降雨重建数据，与站点实测存在差异，仅用于趋势与相对比较</div>`;
+  return html;
+}
+
+function _thSeason(d) {
+  // 由各府季节序列等权汇总到全国（缺该府某年数据的年份不参与）
+  const provs = (d.provinces || []).filter(x => x.available && x.season && x.season.series);
+  if (!provs.length) return emptyState('暂无季节数据');
+  const accR = {}, accD = {};
+  provs.forEach(p => {
+    p.season.series.forEach(s => {
+      if (HAS(s.rainy)) { (accR[s.year] = accR[s.year] || []).push(s.rainy); }
+      if (HAS(s.dry)) { (accD[s.year] = accD[s.year] || []).push(s.dry); }
+    });
+  });
+  const years = Object.keys(accR).map(Number).sort();
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const series = years.map(y => ({ year: y, rainy: avg(accR[y]), dry: accD[y] ? avg(accD[y]) : null }));
+  const baseRItems = series.filter(s => s.year >= 1991 && s.year <= 2020 && HAS(s.rainy)).map(s => s.rainy);
+  const baseDItems = series.filter(s => s.year >= 1991 && s.year <= 2020 && HAS(s.dry)).map(s => s.dry);
+  const baseR = baseRItems.length ? avg(baseRItems) : null;
+  const baseD = baseDItems.length ? avg(baseDItems) : null;
+  series.forEach(s => {
+    s.rainy_anom_pct = HAS(baseR) && baseR !== 0 ? (s.rainy - baseR) / baseR * 100 : null;
+    s.dry_anom_pct = (HAS(baseD) && baseD !== 0 && HAS(s.dry)) ? (s.dry - baseD) / baseD * 100 : null;
+  });
+  const items = series.map(s => ({ label: String(s.year), value: s.rainy, cls: anomCls(s.rainy_anom_pct) }));
+  let html = `<div style="font-size:12px;color:#64748b;margin-bottom:4px;">
+    雨季常年均值 ${nfmtU(baseR, ' mm', 0)}　·　旱季常年均值 ${nfmtU(baseD, ' mm', 0)}
+    <br>口径：由 ${provs.length} 个府的逐年雨季/旱季雨量<b>等权</b>汇总，缺数据府不参与该年计算</div>`;
+  html += colChart(items, { hlabel: true, unit: 'mm' });
+  html += `<div style="margin-top:8px;overflow-x:auto;"><table class="hist-table">
+    <thead><tr><th>年份</th><th>雨季(mm)</th><th>雨季距平</th><th>旱季(mm)</th><th>旱季距平</th></tr></thead>
+    <tbody>${series.slice().reverse().slice(0, 12).map(s => `<tr>
+      <td>${s.year}</td><td>${nfmt(s.rainy)}</td><td>${anomChip(s.rainy_anom_pct)}</td>
+      <td>${nfmt(s.dry)}</td><td>${anomChip(s.dry_anom_pct)}</td></tr>`).join('')}</tbody></table></div>`;
+  return html;
+}
+
+window.__renderProv = function (lid) {
+  const box = document.getElementById('thai-prov-detail');
+  const d = window.__thaiHistory;
+  if (!box || !d) return;
+  const p = (d.provinces || []).find(x => x.location_id === lid);
+  if (!p || !p.available) {
+    box.innerHTML = emptyState('该府暂无历史数据');
+    return;
+  }
+  const cov = p.coverage || {};
+  let html = `<div class="kv-grid">
+    ${kv('所属区域', p.region)}
+    ${kv('常年降雨', nfmtU(p.baseline_annual_mean, ' mm', 0))}
+    ${kv('极值一日', HAS(p.extremes && p.extremes.max_daily) ? nfmt(p.extremes.max_daily) + 'mm' : NA)}
+    ${kv('极值日期', (p.extremes && p.extremes.max_daily_date) || NA)}
+    ${kv('数据区间', cov.first ? cov.first + ' ~ ' + cov.last : NA)}
+    ${kv('完整率', HAS(cov.complete_pct) ? Number(cov.complete_pct).toFixed(1) + '%' : NA)}
+    ${kv('产量权重', HAS(p.weights && p.weights.production_tons) ? Number(p.weights.production_tons).toLocaleString() + ' 吨' : NA)}
+    ${kv('种植面积', HAS(p.weights && p.weights.area_rai) ? Number(p.weights.area_rai).toLocaleString() + ' 莱' : NA)}
+  </div>
+  ${p.stale ? `<div class="hist-note" style="border-color:#7c2d12;">
+     <b class="warn">数据陈旧：</b>该地点最新数据为 ${HAS(p.anchor_date) ? p.anchor_date : NA}，
+     已超出 ${window.__thaiHistory && window.__thaiHistory.meta.history_end_date ? window.__thaiHistory.meta.history_end_date : '当前'} 容忍窗口，
+     近30天/90天/年初至今窗口已置空，不予展示。</div>` : ''}`;
+  html += `<div style="font-size:12px;color:#64748b;margin:10px 0 4px;">月度气候态（1991-2020）</div>`;
+  html += monthlyBlock(p.monthly_climatology);
+  html += `<div style="font-size:12px;color:#64748b;margin:10px 0 4px;">历史同期对比（锚点日：${p.anchor_date || NA}）</div>`;
+  html += locWindowTable(p);
+  html += `<div style="font-size:12px;color:#64748b;margin:10px 0 4px;">逐年降雨量</div>`;
+  html += yearlyBlock(p.annual_series, p.baseline_annual_mean);
+  box.innerHTML = html;
+};
+
+// ---- 泰国：今年对比范围切换（全国 / 区域 / 单府）----
+window.__renderThCmp = function (v) {
+  const box = document.getElementById('th-cmp-box');
+  const d = window.__thaiHistory;
+  if (!box || !d) return;
+  let name = '', yc = null, cov = null;
+  if (v === '__national__') {
+    name = '全国（产量加权）';
+    yc = (d.national || {}).year_comparison;
+    cov = (d.national || {}).coverage;
+  } else if (d.regions && d.regions[v]) {
+    name = v + (((d.meta || {}).main_producing_regions || []).indexOf(v) >= 0 ? '（橡胶主产区）' : '');
+    yc = d.regions[v].year_comparison;
+    cov = d.regions[v].coverage;
+  } else if (String(v).indexOf('prov:') === 0) {
+    const p = (d.provinces || []).find(x => x.location_id === String(v).slice(5));
+    if (p && p.available) {
+      name = p.name + '（' + p.region + '）';
+      yc = p.year_comparison;
+      cov = {
+        n_expected: 1, n_valid: 1, n_missing: 0, n_lagging: 0, n_stale: 0,
+        last_success_date: p.anchor_date, cutoff_date: p.effective_date,
+        n_weighted: (p.weights && p.weights.production_tons) ? 1 : 0,
+        weight_coverage_pct: null,
+        missing_locations: [], lagging_locations: [], stale_locations: []
+      };
+    }
+  }
+  if (!yc) {
+    box.innerHTML = emptyState('该范围暂无今年对比数据 —— 「暂无今年数据」或「历史基准期不足」，不按 0mm 显示');
+    return;
+  }
+  box.innerHTML = ytdCompareBlock(yc, { name: name, coverage: cov });
+};
+
+// ============================================================
+//  V2.0 模块A：全球45地点精细分析
+// ============================================================
+async function loadGlobalFine() {
+  const c = document.getElementById('view-globalfine');
+  try {
+    const resp = await fetch('global_weather_detail.json?_t=' + Date.now());
+    if (!resp.ok) throw new Error('精细分析数据 HTTP ' + resp.status);
+    const d = await resp.json();
+    if (!d.available || !d.locations || !d.locations.length) {
+      c.innerHTML = emptyState('全球产区历史数据尚未生成。<br>请先运行 <b>historical_rainfall.py</b>，再运行 <b>generate_history_analysis.py</b>。');
+      return;
+    }
+    window.__globalFine = d;
+    c.innerHTML = renderGlobalFine(d);
+    const sel = document.getElementById('gl-loc-sel');
+    if (sel) {
+      const firstC = Object.keys(d.countries || {}).find(n => d.countries[n] && d.countries[n].available) ||
+        ((d.locations.find(l => l.available) || d.locations[0] || {}).country);
+      sel.innerHTML = d.locations.filter(l => l.country === firstC)
+        .map(l => `<option value="${l.location_id}">${l.name}${l.sub_region ? ' · ' + l.sub_region : ''}${l.available ? '' : '（暂无数据）'}</option>`)
+        .join('');
+      const first = d.locations.find(l => l.country === firstC && l.available);
+      sel.value = first ? first.location_id : (d.locations[0] || {}).location_id;
+      window.__renderGLoc(sel.value);
+    }
+    const gsc = document.getElementById('gl-cmp-scope');
+    if (gsc && window.__renderGlCmp) window.__renderGlCmp(gsc.value);
+  } catch (e) {
+    c.innerHTML = `<div class="error-state"><div style="font-size:40px;">⚠️</div>
+      <div>全球精细分析加载失败: ${e.message}</div>
+      <div style="font-size:12px;color:#475569;margin-top:6px;">该模块不影响原有监测功能</div></div>`;
+  }
+}
+
+function renderGlobalFine(d) {
+  const m = d.meta || {};
+  const names = Object.keys(d.countries || {});
+  const avail = names.filter(n => d.countries[n].available);
+
+  let html = srcNote(
+    `<b>数据源：</b>${m.source}（${m.source_version}）　·　<b>基准期：</b>${(m.baseline || []).join('-')}　·　` +
+    `<b>历史截止：</b>${m.history_end_date || NA}<br>` +
+    `<b>覆盖：</b>${m.n_locations_with_data}/${m.n_locations_total} 个地点 · ${m.n_countries} 个国家/地区<br>` +
+    `<b>聚合方式：</b><span class="warn">等权平均</span> —— ${(m.weighting || {}).note || NA}`);
+
+  if ((d.summary_text || []).length) {
+    html += `<div class="hist-note">${d.summary_text.map(t => '· ' + t).join('<br>')}</div>`;
+  }
+
+  const compare = d.comparison || {};
+  const topWet = (compare.by_annual_mean || [])[0];
+  const ano = compare.by_recent_anomaly || [];
+  html += `<div class="hist-summary">
+    ${`<div class="summary-card"><div class="label">常年降雨最高</div>
+        <div class="value">${topWet ? topWet.name : NA}</div>
+        <div class="sub">${topWet ? topWet.country + ' · ' + nfmt(topWet.annual_mean, 0) + 'mm' : ''}</div></div>`}
+    ${`<div class="summary-card"><div class="label">近30天最偏多</div>
+        <div class="value">${ano.length ? ano[0].name : NA}</div>
+        <div class="sub">${ano.length ? ano[0].country + ' · ' + Number(ano[0].recent_30_anom_pct).toFixed(0) + '%' : ''}</div></div>`}
+    ${`<div class="summary-card"><div class="label">近30天最偏少</div>
+        <div class="value">${ano.length ? ano[ano.length - 1].name : NA}</div>
+        <div class="sub">${ano.length ? ano[ano.length - 1].country + ' · ' + Number(ano[ano.length - 1].recent_30_anom_pct).toFixed(0) + '%' : ''}</div></div>`}
+    ${`<div class="summary-card"><div class="label">历史覆盖</div>
+        <div class="value">${m.n_locations_with_data} 处</div>
+        <div class="sub">共 ${m.n_locations_total} 处代表地点</div></div>`}
+  </div>`;
+
+  // ---- 0. 今年 vs 去年同期 vs 常年同期（可切换国家 / 单地点）----
+  const glScope = (avail || []).map(n => ({
+    v: 'c:' + n,
+    t: n + '　' + (((d.countries[n].meta || {}).ranking) || '') + '　' + d.countries[n].count + '地点'
+  })).concat((d.locations || []).filter(l => l.available).map(l => ({
+    v: 'l:' + l.location_id,
+    t: l.country + ' · ' + l.name + (l.sub_region ? ' · ' + l.sub_region : '')
+  })));
+  html += sec('gl-yc', '🆕 今年降雨 vs 去年同期 vs 常年同期（统一截止日口径）',
+    `<div class="sel-row"><label>统计范围：</label>
+      <select id="gl-cmp-scope" onchange="window.__renderGlCmp(this.value)">
+        ${glScope.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}
+      </select>
+      <span style="font-size:11px;color:#64748b;">国家按橡胶产量排名排序；可下钻到单个地点</span></div>
+     <div id="gl-cmp-box"></div>`, true,
+    `截止 ${((m.cutoff || {}).date) || NA} · 覆盖 ${m.n_locations_with_data}/${m.n_locations_total} 地点`);
+
+  // ---- 国家卡片（主产区优先，按橡胶产量排名）----
+  let cards = '<div class="hist-grid2">';
+  names.forEach(n => {
+    const c = d.countries[n];
+    if (!c.available) {
+      cards += `<div class="prod-card"><div class="reg-name">${n}</div>
+        <div class="reg-sub">暂无今年数据 / 历史基准期不足（不按 0mm 显示）</div></div>`;
+      return;
+    }
+    const items = c.monthly_climatology.map(x => ({ label: x.month_zh, value: x.mean }));
+    const ycC = ((c.year_comparison || {}).ytd) || {};
+    const rkTxt = (c.meta && c.meta.ranking) ? c.meta.ranking : '';
+    cards += `<div class="prod-card">
+      <div class="reg-label">${n}${rkTxt ? ` <span style="color:#fbbf24;font-size:11px;">★${rkTxt}</span>` : ''}${c.meta && c.meta.en ? ' · ' + c.meta.en : ''}</div>
+      <div class="reg-prod">${nfmtU(c.baseline_annual_mean, ' mm', 0)}</div>
+      <div class="reg-sub">常年降雨 · ${c.count}个地点（<b>${c.weighting.method === 'equal' ? '等权平均' : '加权'}</b>）
+        ${c.recent_30 ? `　近期窗口实算 n=${c.recent_30.n}` : ''}</div>
+      <div style="margin-top:8px;font-size:12px;color:#cbd5e1;line-height:1.8;">
+        今年至今 <b style="color:#93c5fd;">${nfmtU(ycC.target, ' mm', 0)}</b><br>
+        常年同期 ${nfmtU(ycC.base, ' mm', 0)}　${anomChip(ycC.anom_pct)}
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">${ycC.word || ''}　同比去年 ${anomChip(ycC.yoy_pct)}</div>
+      </div>
+      <div style="margin-top:8px;">${colChart(items, { hlabel: false, unit: 'mm' })}</div>
+      <div style="margin-top:8px;font-size:11px;color:#64748b;">
+        近30天实况 ${nfmtU(c.recent_30.value, ' mm', 0)}（${c.recent_30.n}地点）
+      </div>
+      ${c.meta && c.meta.rubber_season ? `<div style="margin-top:4px;font-size:11px;color:#64748b;">割胶/雨季：${c.meta.rubber_season}</div>` : ''}
+    </div>`;
+  });
+  cards += '</div>';
+  html += sec('gl-c1', '🌍 各主产区常年降雨与近期对比', cards, true, '按月分布 + 常年均值');
+
+  // ---- 横向比较 ----
+  let cmp = '';
+  cmp += `<div style="font-size:12px;color:#64748b;margin:8px 0 4px;">按常年降雨量排序（mm）</div>`;
+  cmp += histTable([
+    { label: '地点', k: 'name' },
+    { label: '国家', k: 'country' },
+    { label: '产区', k: 'region' },
+    { label: '常年降雨(mm)', k: 'annual_mean', fmt: r => nfmt(r.annual_mean) },
+    { label: '年雨日(≥1mm)', k: 'rain_days_year', fmt: r => HAS(r.rain_days_year) ? Number(r.rain_days_year).toFixed(0) : NA },
+    { label: '极值一日(mm)', k: 'max_daily', fmt: r => nfmt(r.max_daily) },
+    { label: '近30天(mm)', k: 'recent_30', fmt: r => nfmt(r.recent_30) },
+    { label: '近30天距平', k: 'recent_30_anom_pct', fmt: r => anomChip(r.recent_30_anom_pct) },
+    { label: '定性', k: 'recent_30_word' },
+  ], compare.by_annual_mean || []);
+  cmp += `<div style="font-size:12px;color:#64748b;margin:14px 0 4px;">按近30天距平排序（偏多 → 偏少）</div>`;
+  cmp += histTable([
+    { label: '地点', k: 'name' },
+    { label: '国家', k: 'country' },
+    { label: '常年降雨(mm)', k: 'annual_mean', fmt: r => nfmt(r.annual_mean) },
+    { label: '近30天(mm)', k: 'recent_30', fmt: r => nfmt(r.recent_30) },
+    { label: '距平(%)', k: 'recent_30_anom_pct', fmt: r => anomChip(r.recent_30_anom_pct) },
+    { label: '定性', k: 'recent_30_word' },
+  ], compare.by_recent_anomaly || []);
+  html += sec('gl-cmp', '📊 全球横向比较', cmp, true, '45 个代表地点');
+
+  // ---- 地点详情 ----
+  html += sec('gl-l1', '🔎 按地点查询详细历史数据',
+    `<div class="sel-row">
+      <label>国家：</label>
+      <select id="gl-country-sel" onchange="window.__fillGLoc(this.value)">
+        ${avail.map(n => `<option value="${n}">${n}</option>`).join('')}
+      </select>
+      <label>地点：</label>
+      <select id="gl-loc-sel" onchange="window.__renderGLoc(this.value)"></select>
+    </div>
+    <div id="gl-loc-detail"></div>`, true);
+
+  // ---- 追溯 ----
+  const errs = m.errors || [];
+  html += sec('gl-src', '🧾 数据来源与口径追溯',
+    `<div class="kv-grid">
+      ${kv('数据源', m.source)}
+      ${kv('基准期', (m.baseline || []).join('-'))}
+      ${kv('历史截止', m.history_end_date || NA)}
+      ${kv('有数据地点', (m.n_locations_with_data || 0) + '/' + (m.n_locations_total || 0))}
+      ${kv('聚合方式', '等权平均')}
+    </div>
+    ${histTable([{ label: '口径项', k: 'k' }, { label: '说明', k: 'v' }], [
+      { k: '缺测处理', v: m.missing_policy || NA },
+      { k: '聚合说明', v: (m.weighting || {}).note || NA },
+      { k: '回填异常', v: errs.length ? errs.map(e => e.location_id).join('、') : '无' },
+    ])}`, false);
+
+  html += `<div style="text-align:center;padding:18px 0;color:#334155;font-size:12px;">
+    45 个代表地点 · ERA5 再分析历史降雨 · 仅用于趋势与相对比较</div>`;
+  return html;
+}
+
+// ---- 全球：今年对比范围切换（国家 / 单地点）----
+window.__renderGlCmp = function (v) {
+  const box = document.getElementById('gl-cmp-box');
+  const d = window.__globalFine;
+  if (!box || !d) return;
+  let name = '', yc = null, cov = null;
+  if (String(v).indexOf('c:') === 0) {
+    const key = String(v).slice(2);
+    const c = (d.countries || {})[key];
+    if (c && c.available) {
+      name = key + (((c.meta || {}).ranking) ? '（' + c.meta.ranking + '）' : '') + '　等权平均';
+      yc = c.year_comparison;
+      cov = c.coverage;
+    }
+  } else if (String(v).indexOf('l:') === 0) {
+    const p = (d.locations || []).find(x => x.location_id === String(v).slice(2));
+    if (p && p.available) {
+      name = p.country + ' · ' + p.name + (p.sub_region ? ' · ' + p.sub_region : '');
+      yc = p.year_comparison;
+      cov = {
+        n_expected: 1, n_valid: 1, n_missing: 0, n_lagging: 0, n_stale: 0,
+        last_success_date: p.anchor_date, cutoff_date: p.effective_date,
+        n_weighted: 0, weight_coverage_pct: null,
+        missing_locations: [], lagging_locations: [], stale_locations: []
+      };
+    }
+  }
+  if (!yc) {
+    box.innerHTML = emptyState('该范围暂无今年对比数据 —— 「暂无今年数据」或「历史基准期不足」，不按 0mm 显示');
+    return;
+  }
+  box.innerHTML = ytdCompareBlock(yc, { name: name, coverage: cov });
+};
+
+window.__fillGLoc = function (country) {
+  const sel = document.getElementById('gl-loc-sel');
+  const d = window.__globalFine;
+  if (!sel || !d) return;
+  sel.innerHTML = d.locations.filter(l => l.country === country)
+    .map(l => `<option value="${l.location_id}">${l.name}${l.sub_region ? ' · ' + l.sub_region : ''}${l.available ? '' : '（暂无数据）'}</option>`).join('');
+  const first = d.locations.find(l => l.country === country && l.available);
+  sel.value = first ? first.location_id : '';
+  if (sel.value) window.__renderGLoc(sel.value);
+};
+
+window.__renderGLoc = function (lid) {
+  const box = document.getElementById('gl-loc-detail');
+  const d = window.__globalFine;
+  if (!box || !d) return;
+  const p = (d.locations || []).find(x => x.location_id === lid);
+  if (!p || !p.available) { box.innerHTML = emptyState('该地点暂无历史数据'); return; }
+  const cov = p.coverage || {};
+  let html = `<div class="kv-grid">
+    ${kv('国家/产区', p.country + (p.sub_region ? ' · ' + p.sub_region : ''))}
+    ${kv('常年降雨', nfmtU(p.baseline_annual_mean, ' mm', 0))}
+    ${kv('极值一日', HAS(p.extremes && p.extremes.max_daily) ? nfmt(p.extremes.max_daily) + 'mm' : NA)}
+    ${kv('极值日期', (p.extremes && p.extremes.max_daily_date) || NA)}
+    ${kv('数据区间', cov.first ? cov.first + ' ~ ' + cov.last : NA)}
+    ${kv('完整率', HAS(cov.complete_pct) ? Number(cov.complete_pct).toFixed(1) + '%' : NA)}
+    ${kv('时区', p.tz || NA)}
+    ${kv('等级', p.level || NA)}
+  </div>
+  ${p.stale ? `<div class="hist-note" style="border-color:#7c2d12;">
+     <b class="warn">数据陈旧：</b>该地点最新数据为 ${HAS(p.anchor_date) ? p.anchor_date : NA}，
+     近期窗口已置空不予展示（避免用旧日期冒充近况）。</div>` : ''}`;
+  html += `<div style="font-size:12px;color:#64748b;margin:10px 0 4px;">月度气候态（1991-2020）</div>`;
+  html += monthlyBlock(p.monthly_climatology);
+  html += `<div style="font-size:12px;color:#64748b;margin:10px 0 4px;">历史同期对比（锚点日：${p.anchor_date || NA}）</div>`;
+  html += locWindowTable(p);
+  html += `<div style="font-size:12px;color:#64748b;margin:10px 0 4px;">逐年降雨量</div>`;
+  html += yearlyBlock(p.annual_series, p.baseline_annual_mean);
+  box.innerHTML = html;
+};
+
+// ============================================================
+//  Init
+// ============================================================
+// 直接双击打开本地文件（file://）时，浏览器会禁止 fetch 读取同目录 JSON，
+// 页面必然显示"加载失败"。这里给出明确指引，避免误判为数据问题。
+(function checkProtocol() {
+  if (location.protocol !== 'file:') return;
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#7c2d12;color:#fff;' +
+    'padding:12px 16px;font-size:14px;line-height:1.6;border-bottom:2px solid #f97316;';
+  bar.innerHTML = '⚠️ 当前是 <b>file://</b> 直接打开本地文件，浏览器禁止读取同目录的 JSON 数据，所以显示"加载失败"。' +
+    '<br>请改用本地服务地址打开：<b>http://127.0.0.1:8899/index.html</b>' +
+    '（若提示无法访问，先在项目目录运行 <code>python start_web.py --skip-fetch</code>）。' +
+    '<br>打开后若仍异常，按 <b>Ctrl+F5</b> 强制刷新清缓存。';
+  document.body.insertBefore(bar, document.body.firstChild);
+})();
+
+loadThailand();
+loadWorld();
+loadThaiHistory();
+loadGlobalFine();
+</script>
+</body>
+</html>
