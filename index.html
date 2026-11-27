@@ -646,20 +646,27 @@ function validMean(values) {
 }
 
 // 2. Weighted open-tapping ratio
-function buildRatioChart(dailyData, today) {
+function buildRatioChart(dailyData, today, totalTons, rainData) {
   const rows = Array.isArray(dailyData) ? dailyData : [];
   const todayDate = today || rows.map(d => d.date).filter(Boolean).sort()[0] || null;
   const futureEnd = dateShiftISO(todayDate, 7);
   const pastDays = rows.filter(d => d.period === 'past' && d.date && d.date <= todayDate &&
-    d.open_pct != null && Number.isFinite(Number(d.open_pct)));
+    d.date >= dateShiftISO(todayDate, -6) && d.open_pct != null && Number.isFinite(Number(d.open_pct)));
   // “未来7天”严格指今天之后的7个自然日，不把今晚/今天再算进去。
   const fcastDays = rows.filter(d => d.period === 'forecast' && d.date && d.date > todayDate &&
     (!futureEnd || d.date <= futureEnd) && d.open_pct != null && Number.isFinite(Number(d.open_pct)));
   const pastAvg = validMean(pastDays.map(d => d.open_pct));
   const fcastAvg = validMean(fcastDays.map(d => d.open_pct));
-  const tonight = (todayDate && rows.find(d => d.date === todayDate &&
-    d.open_pct != null && Number.isFinite(Number(d.open_pct)))) ||
-    rows.find(d => d.period === 'forecast' && d.open_pct != null && Number.isFinite(Number(d.open_pct))) || null;
+  const nextDate = dateShiftISO(todayDate, 1);
+  const tonight = fcastDays.find(d => d.date === nextDate);
+  const latestActual = [...pastDays].sort((a,b) => b.date.localeCompare(a.date))[0];
+  const coverage = d => d && totalTons > 0 ? 100 * d.total_production_tons / totalTons : null;
+  const provinces = Object.values(rainData?.regions || {}).flatMap(r => Object.values(r.provinces || {}));
+  const retained = provinces.filter(p => p.forecast_status === 'retained_previous' ||
+    (p.forecast_status === 'partial' && /沿用/.test(p.forecast_note || '')));
+  const onlyRetained = retained.filter(p => p.forecast_status === 'retained_previous').length;
+  const statusKnown = provinces.every(p => p.forecast_status);
+  const fresh = provinces.filter(p => Object.values(p.forecast || {}).some(v => v.night_total != null)).length - onlyRetained;
   const fmtPct = v => v == null ? '—' : Number(v).toFixed(1) + '%';
   const delta = pastAvg != null && fcastAvg != null ? fcastAvg - pastAvg : null;
   const deltaText = delta == null ? '—' : (delta > 0 ? '+' : '') + delta.toFixed(1) + '个百分点';
@@ -667,13 +674,22 @@ function buildRatioChart(dailyData, today) {
     delta > 2 ? '开割条件改善 ↑' : delta < -2 ? '开割条件恶化 ↓' : '基本持平';
   const deltaClass = delta == null ? '' : delta > 2 ? 'green' : delta < -2 ? 'red' : 'amber';
 
-  let html = `<div class="open-tap-summary">`;
+  let html = `<p style="margin:8px 12px;color:#cbd5e1;">
+    预报来源 · ${provinces.length && statusKnown
+      ? `本次有新预报 ${fresh}/${provinces.length} 府 · 有旧预报补位 ${retained.length} 府（两项可重叠）`
+      : '本批来源标记不完整'}
+  </p><div class="open-tap-summary">
+    <div class="open-tap-stat">
+      <div class="stat-label">最近一夜实况</div>
+      <div class="stat-value">${fmtPct(latestActual?.open_pct)}</div>
+      <div class="stat-sub">${latestActual?.date || '暂无实况'} · 产量覆盖 ${fmtPct(coverage(latestActual))}</div>
+    </div>`;
   const tonightClass = !tonight ? '' : Number(tonight.open_pct) >= 70 ? 'green' :
     Number(tonight.open_pct) >= 40 ? 'amber' : 'red';
   html += `<div class="open-tap-stat">
-    <div class="stat-label">今晚可开割占比</div>
+    <div class="stat-label">下一作业窗口 · 可开割预报</div>
     <div class="stat-value ${tonightClass}">${tonight ? fmtPct(tonight.open_pct) : '—'}</div>
-    <div class="stat-sub">${tonight ? fmtDate(tonight.date) + '夜 · ' + (tonight.period === 'past' ? '实况' : '预报') + ' · 按产量加权' : '暂无可用数据'}</div>
+    <div class="stat-sub">${nextDate || '—'} 00:00–06:00（泰国时间） · ${tonight ? '产量覆盖 ' + fmtPct(coverage(tonight)) : '暂无该窗口预报'}</div>
   </div>
   <div class="open-tap-stat">
     <div class="stat-label">过去7天平均</div>
@@ -692,6 +708,26 @@ function buildRatioChart(dailyData, today) {
   </div>`;
   html += `</div>`;
 
+  const regions = ['泰南', '泰东北', '泰北', '泰中/其他'];
+  const days = Array.from({length: 7}, (_, i) => dateShiftISO(todayDate, i + 1));
+  const daily = days.map(day => fcastDays.find(d => d.date === day));
+  const cell = (v, partial = false) => {
+    const color = v == null ? '#334155' : v < 40 ? '#7f1d1d' : v < 70 ? '#78350f' : '#14532d';
+    return `<td style="background:${color};color:white;padding:6px;white-space:nowrap;">${fmtPct(v)}${partial ? ' †' : ''}</td>`;
+  };
+  html += `<div style="overflow-x:auto;margin:12px;">
+    <strong>未来 7 夜 · 产区可开割占比（泰国时间）</strong>
+    <table style="border-spacing:3px;text-align:center;margin-top:6px;">
+      <thead><tr><th scope="col">产区</th>${days.map(d => `<th scope="col">${d?.slice(5) || '—'}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><th scope="row">泰国合计</th>${daily.map(d => cell(d?.open_pct, d && coverage(d) < 99.95)).join('')}</tr>
+        ${regions.map(r => `<tr><th scope="row" style="white-space:nowrap;">${r}</th>${daily.map(d => cell(d?.regions?.[r]?.open_pct, d && coverage(d) < 99.95)).join('')}</tr>`).join('')}
+        <tr><th scope="row">全国产量覆盖</th>${daily.map(d => `<td>${fmtPct(coverage(d))}</td>`).join('')}</tr>
+      </tbody>
+    </table>
+    <small>† 当天全国产量覆盖不足。百分比按当日有数据的产量计算，缺测显示 —。</small>
+  </div>`;
+
   html += `<div class="ratio-bar-wrap" style="max-height:360px;overflow-y:auto;">`;
   for (const d of rows) {
     if (d.open_pct == null || !Number.isFinite(Number(d.open_pct))) {
@@ -709,7 +745,7 @@ function buildRatioChart(dailyData, today) {
       <span class="ratio-bar-date">${fmtDate(d.date)}</span>
       <span class="ratio-period">${d.period === 'past' ? '📊' : '🔮'}</span>
       <div class="ratio-bar-track"><div class="ratio-bar-fill ${cls}" style="width:${Math.max(0,Math.min(100,pct))}%;">${pct >= 30 ? pct + '%' : ''}</div></div>
-      <span class="ratio-label">${pct}%</span>
+      <span class="ratio-label">${pct}% · 覆盖 ${fmtPct(coverage(d))}</span>
     </div>`;
   }
   html += `</div>
@@ -1214,7 +1250,7 @@ function renderThailand(container, data, analysis) {
           <h2>📊 加权可开割占比 <span style="font-size:12px;color:#64748b;font-weight:400;">基于${(ta.total_production_tons/10000).toFixed(0)}万吨/年产量</span></h2>
           <span class="toggle-icon">▾</span>
         </div>
-        <div class="analysis-body open">${buildRatioChart(ta.daily_weighted_open, today)}</div>
+        <div class="analysis-body open">${buildRatioChart(ta.daily_weighted_open, today, ta.total_production_tons, data)}</div>
       </div>`;
     }
 
