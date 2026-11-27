@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-26 07:52:47",
+  "generated_at": "2026-11-27 07:34:29",
   "thresholds": [
     {
       "max": 0.5,
@@ -1639,39 +1639,6 @@
     "total_production_tons": 4837050.0,
     "daily_weighted_open": [
       {
-        "date": "2026-11-19",
-        "period": "past",
-        "total_production_tons": 4837050.0,
-        "open_production_tons": 4550044.0,
-        "open_pct": 94.1,
-        "closed_pct": 5.9,
-        "provs_used": 66,
-        "n_source_history": 66,
-        "n_source_forecast": 0,
-        "regions": {
-          "泰南": {
-            "open_pct": 93.1,
-            "total_tons": 2710927.0,
-            "open_tons": 2524002.0
-          },
-          "泰东北": {
-            "open_pct": 100.0,
-            "total_tons": 1419864.0,
-            "open_tons": 1419864.0
-          },
-          "泰北": {
-            "open_pct": 66.7,
-            "total_tons": 300855.0,
-            "open_tons": 200774.0
-          },
-          "泰中/其他": {
-            "open_pct": 100.0,
-            "total_tons": 405404.0,
-            "open_tons": 405404.0
-          }
-        }
-      },
-      {
         "date": "2026-11-20",
         "period": "past",
         "total_production_tons": 4837050.0,
@@ -1904,19 +1871,19 @@
       },
       {
         "date": "2026-11-27",
-        "period": "forecast",
+        "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 4602777.0,
-        "open_pct": 95.2,
-        "closed_pct": 4.8,
+        "open_production_tons": 4837050.0,
+        "open_pct": 100.0,
+        "closed_pct": 0.0,
         "provs_used": 66,
-        "n_source_history": 0,
-        "n_source_forecast": 66,
+        "n_source_history": 66,
+        "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 91.4,
+            "open_pct": 100.0,
             "total_tons": 2710927.0,
-            "open_tons": 2476654.0
+            "open_tons": 2710927.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -1972,17 +1939,17 @@
         "date": "2026-11-29",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3477936.0,
-        "open_pct": 71.9,
-        "closed_pct": 28.1,
+        "open_production_tons": 3161698.0,
+        "open_pct": 65.4,
+        "closed_pct": 34.6,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 49.9,
+            "open_pct": 38.2,
             "total_tons": 2710927.0,
-            "open_tons": 1351813.0
+            "open_tons": 1035575.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2005,22 +1972,22 @@
         "date": "2026-11-30",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 2920913.0,
-        "open_pct": 60.4,
-        "closed_pct": 39.6,
+        "open_production_tons": 3180287.0,
+        "open_pct": 65.7,
+        "closed_pct": 34.3,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 31.8,
+            "open_pct": 39.2,
             "total_tons": 2710927.0,
-            "open_tons": 862902.0
+            "open_tons": 1063886.0
           },
           "泰东北": {
-            "open_pct": 95.2,
+            "open_pct": 100.0,
             "total_tons": 1419864.0,
-            "open_tons": 1351752.0
+            "open_tons": 1419864.0
           },
           "泰北": {
             "open_pct": 100.0,
@@ -2028,9 +1995,9 @@
             "open_tons": 300855.0
           },
           "泰中/其他": {
-            "open_pct": 100.0,
+            "open_pct": 97.6,
             "total_tons": 405404.0,
-            "open_tons": 405404.0
+            "open_tons": 395682.0
           }
         }
       },
@@ -2038,17 +2005,17 @@
         "date": "2026-12-01",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 2829511.0,
-        "open_pct": 58.5,
-        "closed_pct": 41.5,
+        "open_production_tons": 2797773.0,
+        "open_pct": 57.8,
+        "closed_pct": 42.2,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 25.9,
+            "open_pct": 24.8,
             "total_tons": 2710927.0,
-            "open_tons": 703388.0
+            "open_tons": 671650.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2071,17 +2038,17 @@
         "date": "2026-12-02",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 4642832.0,
-        "open_pct": 96.0,
-        "closed_pct": 4.0,
+        "open_production_tons": 3972268.0,
+        "open_pct": 82.1,
+        "closed_pct": 17.9,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 93.1,
+            "open_pct": 68.1,
             "total_tons": 2710927.0,
-            "open_tons": 2524002.0
+            "open_tons": 1846145.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2094,32 +2061,75 @@
             "open_tons": 300855.0
           },
           "泰中/其他": {
-            "open_pct": 98.2,
+            "open_pct": 100.0,
             "total_tons": 405404.0,
-            "open_tons": 398111.0
+            "open_tons": 405404.0
           }
         }
       },
       {
         "date": "2026-12-03",
         "period": "forecast",
-        "total_production_tons": 423284.0,
-        "open_production_tons": 423284.0,
-        "open_pct": 100.0,
-        "closed_pct": 0.0,
-        "provs_used": 18,
+        "total_production_tons": 3203877.0,
+        "open_production_tons": 2526020.0,
+        "open_pct": 78.8,
+        "closed_pct": 21.2,
+        "provs_used": 58,
         "n_source_history": 0,
-        "n_source_forecast": 18,
+        "n_source_forecast": 58,
         "regions": {
+          "泰南": {
+            "open_pct": 37.1,
+            "total_tons": 1077754.0,
+            "open_tons": 399897.0
+          },
+          "泰东北": {
+            "open_pct": 100.0,
+            "total_tons": 1419864.0,
+            "open_tons": 1419864.0
+          },
           "泰北": {
             "open_pct": 100.0,
-            "total_tons": 17880.0,
-            "open_tons": 17880.0
+            "total_tons": 300855.0,
+            "open_tons": 300855.0
           },
           "泰中/其他": {
             "open_pct": 100.0,
             "total_tons": 405404.0,
             "open_tons": 405404.0
+          }
+        }
+      },
+      {
+        "date": "2026-12-04",
+        "period": "forecast",
+        "total_production_tons": 3203877.0,
+        "open_production_tons": 2148976.0,
+        "open_pct": 67.1,
+        "closed_pct": 32.9,
+        "provs_used": 58,
+        "n_source_history": 0,
+        "n_source_forecast": 58,
+        "regions": {
+          "泰南": {
+            "open_pct": 6.2,
+            "total_tons": 1077754.0,
+            "open_tons": 66943.0
+          },
+          "泰东北": {
+            "open_pct": 100.0,
+            "total_tons": 1419864.0,
+            "open_tons": 1419864.0
+          },
+          "泰北": {
+            "open_pct": 100.0,
+            "total_tons": 300855.0,
+            "open_tons": 300855.0
+          },
+          "泰中/其他": {
+            "open_pct": 89.1,
+            "total_tons": 405404.0,
+            "open_tons": 361314.0
           }
         }
       }
@@ -2132,8 +2142,8 @@
       "rubber_season": "全年可割胶（3-5月小雨季，6-10月大雨季）",
       "utc_offset": 0,
       "count": 5,
-      "past_avg_total": 0.71,
-      "fcast_avg_total": 0.06,
+      "past_avg_total": 0.79,
+      "fcast_avg_total": 0.32,
       "locations": [
         {
           "name": "圣佩德罗",
@@ -2141,11 +2151,11 @@
           "level": "primary",
           "area": "西南部主产区",
           "region": "",
-          "past_avg": 3.31,
-          "fcast_avg": 0.07,
+          "past_avg": 3.67,
+          "fcast_avg": 0.17,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -97.9,
+          "change_pct": -95.4,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2155,13 +2165,13 @@
           "level": "primary",
           "area": "南部沿海",
           "region": "",
-          "past_avg": 0.14,
-          "fcast_avg": 0.17,
+          "past_avg": 0.29,
+          "fcast_avg": 1.3,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 21.4,
-          "trend": "持续干爽",
-          "trend_icon": "✅"
+          "change_pct": 348.3,
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         },
         {
           "name": "迪埃奎",
@@ -2170,10 +2180,10 @@
           "area": "南部内陆",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.0,
+          "fcast_avg": 0.01,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 0.0,
+          "change_pct": 999.9,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2184,10 +2194,10 @@
           "area": "中南部",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.0,
+          "fcast_avg": 0.03,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 0.0,
+          "change_pct": 999.9,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2197,11 +2207,11 @@
           "level": "ref",
           "area": "经济首都（参考）",
           "region": "",
-          "past_avg": 0.09,
-          "fcast_avg": 0.04,
+          "past_avg": 0.01,
+          "fcast_avg": 0.1,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -55.6,
+          "change_pct": 900.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         }
@@ -2213,8 +2223,8 @@
       "rubber_season": "全年可割胶（11-3月雨季，5-9月旱季）",
       "utc_offset": 7,
       "count": 7,
-      "past_avg_total": 2.56,
-      "fcast_avg_total": 2.7,
+      "past_avg_total": 2.78,
+      "fcast_avg_total": 3.52,
       "locations": [
         {
           "name": "棉兰",
@@ -2222,13 +2232,13 @@
           "level": "primary",
           "area": "北苏门答腊（最核心产区）",
           "region": "苏门答腊",
-          "past_avg": 2.3,
-          "fcast_avg": 1.14,
+          "past_avg": 3.97,
+          "fcast_avg": 6.49,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -50.4,
-          "trend": "明显改善",
-          "trend_icon": "🟢"
+          "change_pct": 63.5,
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         },
         {
           "name": "巨港",
@@ -2236,11 +2246,11 @@
           "level": "primary",
           "area": "南苏门答腊（占苏岛35%）",
           "region": "苏门答腊",
-          "past_avg": 1.16,
-          "fcast_avg": 1.47,
+          "past_avg": 1.51,
+          "fcast_avg": 1.99,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 26.7,
+          "change_pct": 31.8,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         },
@@ -2250,11 +2260,11 @@
           "level": "primary",
           "area": "廖内省",
           "region": "苏门答腊",
-          "past_avg": 4.5,
-          "fcast_avg": 3.29,
+          "past_avg": 3.36,
+          "fcast_avg": 2.51,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -26.9,
+          "change_pct": -25.3,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2264,11 +2274,11 @@
           "level": "secondary",
           "area": "西苏门答腊",
           "region": "苏门答腊",
-          "past_avg": 2.4,
-          "fcast_avg": 5.0,
+          "past_avg": 2.83,
+          "fcast_avg": 7.37,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 108.3,
+          "change_pct": 160.4,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         },
@@ -2278,13 +2288,13 @@
           "level": "secondary",
           "area": "楠榜省",
           "region": "苏门答腊",
-          "past_avg": 1.64,
-          "fcast_avg": 0.99,
+          "past_avg": 0.79,
+          "fcast_avg": 0.9,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -39.6,
-          "trend": "明显改善",
-          "trend_icon": "🟢"
+          "change_pct": 13.9,
+          "trend": "略有恶化",
+          "trend_icon": "🟠"
         },
         {
           "name": "坤甸",
@@ -2292,11 +2302,11 @@
           "level": "primary",
           "area": "西加里曼丹",
           "region": "加里曼丹",
-          "past_avg": 5.69,
-          "fcast_avg": 5.07,
+          "past_avg": 5.73,
+          "fcast_avg": 5.06,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -10.9,
+          "change_pct": -11.7,
           "trend": "略有改善",
           "trend_icon": "🟢"
         },
@@ -2306,13 +2316,13 @@
           "level": "secondary",
           "area": "南加里曼丹",
           "region": "加里曼丹",
-          "past_avg": 0.24,
-          "fcast_avg": 1.94,
+          "past_avg": 1.27,
+          "fcast_avg": 0.31,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 708.3,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": -75.6,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         }
       ]
     },
@@ -2322,8 +2332,8 @@
       "rubber_season": "全年可割胶（11-2月雨季，5-8月旱季）",
       "utc_offset": 8,
       "count": 6,
-      "past_avg_total": 3.26,
-      "fcast_avg_total": 1.61,
+      "past_avg_total": 3.09,
+      "fcast_avg_total": 1.49,
       "locations": [
         {
           "name": "哥打巴鲁",
@@ -2332,10 +2342,10 @@
           "area": "吉兰丹州（东北部）",
           "region": "西马（马来半岛）",
           "past_avg": 6.63,
-          "fcast_avg": 1.31,
+          "fcast_avg": 3.57,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -80.2,
+          "change_pct": -46.2,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2345,13 +2355,13 @@
           "level": "primary",
           "area": "霹雳州（西部）",
           "region": "西马（马来半岛）",
-          "past_avg": 0.27,
-          "fcast_avg": 0.89,
+          "past_avg": 0.56,
+          "fcast_avg": 0.56,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 229.6,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": 0.0,
+          "trend": "基本持平",
+          "trend_icon": "⚪"
         },
         {
           "name": "新山",
@@ -2359,11 +2369,11 @@
           "level": "primary",
           "area": "柔佛州（南部）",
           "region": "西马（马来半岛）",
-          "past_avg": 0.09,
-          "fcast_avg": 0.36,
+          "past_avg": 0.07,
+          "fcast_avg": 0.49,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 300.0,
+          "change_pct": 600.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2373,11 +2383,11 @@
           "level": "secondary",
           "area": "登嘉楼州（东海岸）",
           "region": "西马（马来半岛）",
-          "past_avg": 6.77,
-          "fcast_avg": 4.2,
+          "past_avg": 6.49,
+          "fcast_avg": 2.33,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -38.0,
+          "change_pct": -64.1,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2387,11 +2397,11 @@
           "level": "secondary",
           "area": "森美兰州",
           "region": "西马（马来半岛）",
-          "past_avg": 3.19,
-          "fcast_avg": 1.03,
+          "past_avg": 3.86,
+          "fcast_avg": 1.04,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -67.7,
+          "change_pct": -73.1,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2401,13 +2411,13 @@
           "level": "primary",
           "area": "沙捞越",
           "region": "东马（沙捞越）",
-          "past_avg": 2.61,
-          "fcast_avg": 1.89,
+          "past_avg": 0.91,
+          "fcast_avg": 0.94,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -27.6,
-          "trend": "明显改善",
-          "trend_icon": "🟢"
+          "change_pct": 3.3,
+          "trend": "略有恶化",
+          "trend_icon": "🟠"
         }
       ]
     },
@@ -2417,8 +2427,8 @@
       "rubber_season": "4-11月割胶（5-10月雨季）",
       "utc_offset": 7,
       "count": 5,
-      "past_avg_total": 0.08,
-      "fcast_avg_total": 0.78,
+      "past_avg_total": 0.09,
+      "fcast_avg_total": 1.54,
       "locations": [
         {
           "name": "边和",
@@ -2426,13 +2436,13 @@
           "level": "primary",
           "area": "同奈省",
           "region": "东南部",
-          "past_avg": 0.19,
-          "fcast_avg": 0.53,
+          "past_avg": 0.23,
+          "fcast_avg": 0.26,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 178.9,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": 13.0,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "西宁",
@@ -2441,12 +2451,12 @@
           "area": "西宁省",
           "region": "东南部",
           "past_avg": 0.14,
-          "fcast_avg": 0.04,
+          "fcast_avg": 0.79,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -71.4,
-          "trend": "持续干爽",
-          "trend_icon": "✅"
+          "change_pct": 464.3,
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         },
         {
           "name": "头顿",
@@ -2454,11 +2464,11 @@
           "level": "secondary",
           "area": "巴地头顿省",
           "region": "东南部",
-          "past_avg": 0.07,
-          "fcast_avg": 3.1,
+          "past_avg": 0.09,
+          "fcast_avg": 2.27,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 4328.6,
+          "change_pct": 2422.2,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         },
@@ -2469,12 +2479,12 @@
           "area": "多乐省",
           "region": "中部高原",
           "past_avg": 0.0,
-          "fcast_avg": 0.01,
+          "fcast_avg": 0.99,
           "past_days": 7,
           "fcast_days": 7,
           "change_pct": 999.9,
-          "trend": "持续干爽",
-          "trend_icon": "✅"
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         },
         {
           "name": "波来古",
@@ -2483,12 +2493,12 @@
           "area": "嘉莱省",
           "region": "中部高原",
           "past_avg": 0.01,
-          "fcast_avg": 0.2,
+          "fcast_avg": 3.37,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 1900.0,
-          "trend": "持续干爽",
-          "trend_icon": "✅"
+          "change_pct": 33600.0,
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         }
       ]
     },
@@ -2499,7 +2509,7 @@
       "utc_offset": 7,
       "count": 3,
       "past_avg_total": 0.08,
-      "fcast_avg_total": 0.02,
+      "fcast_avg_total": 1.11,
       "locations": [
         {
           "name": "巴色",
@@ -2508,12 +2518,12 @@
           "area": "占巴塞省（南部核心）",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.0,
+          "fcast_avg": 3.26,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 0.0,
-          "trend": "持续干爽",
-          "trend_icon": "✅"
+          "change_pct": 999.9,
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         },
         {
           "name": "他曲",
@@ -2551,7 +2561,7 @@
       "rubber_season": "5-12月割胶（6-10月雨季）",
       "utc_offset": 6.5,
       "count": 4,
-      "past_avg_total": 0.03,
+      "past_avg_total": 0.02,
       "fcast_avg_total": 0.0,
       "locations": [
         {
@@ -2602,7 +2612,7 @@
           "level": "secondary",
           "area": "克伦邦",
           "region": "",
-          "past_avg": 0.1,
+          "past_avg": 0.07,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2619,7 +2629,7 @@
       "utc_offset": 7,
       "count": 4,
       "past_avg_total": 0.0,
-      "fcast_avg_total": 0.28,
+      "fcast_avg_total": 0.14,
       "locations": [
         {
           "name": "磅湛",
@@ -2628,12 +2638,12 @@
           "area": "磅湛省（最大产区）",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.93,
+          "fcast_avg": 0.11,
           "past_days": 7,
           "fcast_days": 7,
           "change_pct": 999.9,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "桔井",
@@ -2642,7 +2652,7 @@
           "area": "桔井省",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.03,
+          "fcast_avg": 0.04,
           "past_days": 7,
           "fcast_days": 7,
           "change_pct": 999.9,
@@ -2656,7 +2666,7 @@
           "area": "蒙多基里省",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.03,
+          "fcast_avg": 0.24,
           "past_days": 7,
           "fcast_days": 7,
           "change_pct": 999.9,
@@ -2670,7 +2680,7 @@
           "area": "磅通省",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.14,
+          "fcast_avg": 0.17,
           "past_days": 7,
           "fcast_days": 7,
           "change_pct": 999.9,
@@ -2685,7 +2695,7 @@
       "rubber_season": "4-11月割胶（5-9月雨季）",
       "utc_offset": 8,
       "count": 6,
-      "past_avg_total": 1.58,
+      "past_avg_total": 1.0,
       "fcast_avg_total": 0.0,
       "locations": [
         {
@@ -2694,7 +2704,7 @@
           "level": "primary",
           "area": "西双版纳州府",
           "region": "西双版纳",
-          "past_avg": 1.83,
+          "past_avg": 1.14,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2708,7 +2718,7 @@
           "level": "primary",
           "area": "西双版纳·勐腊县",
           "region": "西双版纳",
-          "past_avg": 1.71,
+          "past_avg": 0.66,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2722,7 +2732,7 @@
           "level": "secondary",
           "area": "西双版纳·勐海县",
           "region": "西双版纳",
-          "past_avg": 0.4,
+          "past_avg": 0.37,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2736,7 +2746,7 @@
           "level": "secondary",
           "area": "普洱市",
           "region": "其他产区",
-          "past_avg": 2.26,
+          "past_avg": 1.71,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2750,7 +2760,7 @@
           "level": "secondary",
           "area": "红河州",
           "region": "其他产区",
-          "past_avg": 1.66,
+          "past_avg": 0.57,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2764,7 +2774,7 @@
           "level": "secondary",
           "area": "临沧市",
           "region": "其他产区",
-          "past_avg": 1.63,
+          "past_avg": 1.54,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2780,8 +2790,8 @@
       "rubber_season": "3-12月割胶（5-10月雨季，注意台风）",
       "utc_offset": 8,
       "count": 5,
-      "past_avg_total": 0.52,
-      "fcast_avg_total": 0.42,
+      "past_avg_total": 0.45,
+      "fcast_avg_total": 0.36,
       "locations": [
         {
           "name": "儋州",
@@ -2789,11 +2799,11 @@
           "level": "primary",
           "area": "海南西部（种植面积最大）",
           "region": "",
-          "past_avg": 0.4,
-          "fcast_avg": 0.39,
+          "past_avg": 0.29,
+          "fcast_avg": 0.1,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -2.5,
+          "change_pct": -65.5,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2803,13 +2813,13 @@
           "level": "primary",
           "area": "海南中部",
           "region": "",
-          "past_avg": 0.2,
-          "fcast_avg": 1.11,
+          "past_avg": 0.17,
+          "fcast_avg": 0.37,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 455.0,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": 117.6,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "白沙",
@@ -2817,11 +2827,11 @@
           "level": "primary",
           "area": "海南西部",
           "region": "",
-          "past_avg": 0.59,
-          "fcast_avg": 0.17,
+          "past_avg": 0.46,
+          "fcast_avg": 0.09,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -71.2,
+          "change_pct": -80.4,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2832,10 +2842,10 @@
           "area": "海南西南部",
           "region": "",
           "past_avg": 0.09,
-          "fcast_avg": 0.43,
+          "fcast_avg": 0.01,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 377.8,
+          "change_pct": -88.9,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2845,13 +2855,13 @@
           "level": "secondary",
           "area": "海南北部",
           "region": "",
-          "past_avg": 1.3,
-          "fcast_avg": 0.0,
+          "past_avg": 1.26,
+          "fcast_avg": 1.23,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -100.0,
-          "trend": "持续干爽",
-          "trend_icon": "✅"
+          "change_pct": -2.4,
+          "trend": "略有改善",
+          "trend_icon": "🟢"
         }
       ]
     }
