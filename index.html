@@ -556,11 +556,12 @@ function toggleRegion(el) {
 //  Build province/location card (shared)
 // ============================================================
 function buildLocationTable(pv, allDates, today) {
+  const hours = [...Array.from({length: 7}, (_, i) => `${i + 17}:00`), ...Array.from({length: 6}, (_, i) => `0${i}:00`)];
   let html = `<div class="rain-table-wrap">
   <table class="rain-table">
     <thead><tr>
-      <th>日期</th>
-      <th>00:00</th><th>01:00</th><th>02:00</th><th>03:00</th><th>04:00</th><th>05:00</th>
+      <th>结束日期</th>
+      ${hours.map((h,i) => `<th>${i < 7 ? '前日 ' : ''}${h}</th>`).join('')}
       <th>合计</th><th>判断</th>
     </tr></thead>
     <tbody>`;
@@ -574,7 +575,6 @@ function buildLocationTable(pv, allDates, today) {
     const total = dayData.night_total;
     const cls = classify(total);
 
-    const hours = ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00'];
     let cells = '';
     for (const h of hours) {
       const r = nh[h];
@@ -624,7 +624,7 @@ function buildThresholdSection() {
   html += `</tbody></table>
   <div style="margin-top:10px;font-size:12px;color:#475569;line-height:1.6;">
     💡 <strong>核心原理</strong>：橡胶割胶的黄金窗口是<strong>清晨 02:00~06:00</strong>（排胶高峰期），此时降雨会直接损失胶乳产量。<br>
-    💡 设定夜间 00:00~06:00 的 6 小时累计雨量作为判断标准，刚好覆盖割胶作业窗口。<br>
+    💡 设定前日 17:00 至当日 06:00 的 13 小时累计雨量作为判断标准，刚好覆盖割胶作业窗口。<br>
     💡 <strong>「可开割」= 安全 + 轻度（< 2mm）</strong>，实际生产中部分胶农在轻度条件下仍会割胶。<br>
     💡 「加权可开割占比」= 以各府产量(吨)为权重，计算每日夜间降雨&lt;2mm 的府产量占总产量的百分比。
   </div>`;
@@ -689,7 +689,7 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
   html += `<div class="open-tap-stat">
     <div class="stat-label">下一作业窗口 · 可开割预报</div>
     <div class="stat-value ${tonightClass}">${tonight ? fmtPct(tonight.open_pct) : '—'}</div>
-    <div class="stat-sub">${nextDate || '—'} 00:00–06:00（泰国时间） · ${tonight ? '产量覆盖 ' + fmtPct(coverage(tonight)) : '暂无该窗口预报'}</div>
+    <div class="stat-sub">${todayDate || '—'} 17:00 → ${nextDate || '—'} 06:00（泰国时间） · ${tonight ? '产量覆盖 ' + fmtPct(coverage(tonight)) : '暂无该窗口预报'}</div>
   </div>
   <div class="open-tap-stat">
     <div class="stat-label">过去7天平均</div>
@@ -716,7 +716,7 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
     return `<td style="background:${color};color:white;padding:6px;white-space:nowrap;">${fmtPct(v)}${partial ? ' †' : ''}</td>`;
   };
   html += `<div style="overflow-x:auto;margin:12px;">
-    <strong>未来 7 夜 · 产区可开割占比（泰国时间）</strong>
+    <strong>未来 7 夜 · 产区可开割占比（按泰国当地结束日）</strong>
     <table style="border-spacing:3px;text-align:center;margin-top:6px;">
       <thead><tr><th scope="col">产区</th>${days.map(d => `<th scope="col">${d?.slice(5) || '—'}</th>`).join('')}</tr></thead>
       <tbody>
@@ -773,22 +773,22 @@ function buildRegionProdGrid(regions) {
     if (!r) continue;
     const prod = r.production_tons || 0;
     const ratio = r.ratio_pct || (totalProd > 0 ? (prod / totalProd * 100).toFixed(1) : 0);
-    // 夜间降雨: 过去7天均值 vs 未来7天均值（mm/晚，按府平均）
-    const nProvs = r.count || 1;
-    const pastMm = r.past_avg != null ? (r.past_avg / nProvs) : null;
-    const fcastMm = r.fcast_avg != null ? (r.fcast_avg / nProvs) : null;
+    const paired = (r.provinces || []).filter(p => Number.isFinite(p.past_avg) && Number.isFinite(p.fcast_avg));
+    const pastMm = validMean(paired.map(p => p.past_avg));
+    const fcastMm = validMean(paired.map(p => p.fcast_avg));
+    const weightedCount = (r.provinces || []).filter(p => p.production_tons > 0).length;
     const change = (pastMm != null && fcastMm != null && pastMm > 0) ? ((fcastMm - pastMm) / pastMm * 100).toFixed(0) : null;
     html += `<div class="prod-card">
       <div class="trend-bar ${regionColors[rk]}"></div>
       <div class="reg-label">${regionEmoji[rk]} ${regionInfo[rk]}</div>
       <div class="reg-name">${rk}</div>
       <div class="reg-prod">${(prod/10000).toFixed(0)}<span style="font-size:13px;color:#64748b;"> 万吨</span></div>
-      <div class="reg-sub">占全国产量 ${ratio}% · ${r.count || '—'}个府</div>
+      <div class="reg-sub">占权重表产量 ${ratio}% · ${weightedCount} 个有产量权重的府</div>
       <div class="reg-sub" style="margin-top:3px;padding-top:4px;border-top:1px solid #1e293b;">
-        夜间均雨: ${pastMm != null ? pastMm.toFixed(1) : '-'}mm → ${fcastMm != null ? fcastMm.toFixed(1) : '-'}mm/晚`;
+        同样本夜间均雨（${paired.length} 府）: ${pastMm != null ? pastMm.toFixed(1) : '—'} → ${fcastMm != null ? fcastMm.toFixed(1) : '—'} mm/晚`;
     if (change) {
       const chg = parseFloat(change);
-      const tip = chg < -30 ? '雨量明显减少，利于开割' : chg > 30 ? '雨量明显增多，不利开割' : '雨量变化不大';
+      const tip = chg < -30 ? '均雨明显减少' : chg > 30 ? '均雨明显增多' : '雨量变化不大';
       html += `（<span style="color:${chg > 10 ? '#fca5a5' : chg < -10 ? '#86efac' : '#fde68a'}">${chg > 0 ? '+' : ''}${change}%</span> · ${tip}）`;
     }
     html += `</div></div>`;
@@ -1423,7 +1423,7 @@ function renderThailand(container, data, analysis) {
     </div>
     ${regionHtml}
     <div style="text-align:center;padding:20px 0;color:#334155;font-size:12px;">
-      每府展示夜间 00:00-06:00 逐小时降雨 · 数据源: Open-Meteo API · 产量数据: 泰国67府天胶年产量统计
+      每府展示前日 17:00 至当日 06:00 逐小时降雨 · 数据源: Open-Meteo API · 产量数据: 66 个有产量权重的府
     </div>`;
 }
 
@@ -1724,7 +1724,7 @@ function renderWorld(container, data, analysis) {
     </div>
     ${countryHtml}
     <div style="text-align:center;padding:20px 0;color:#334155;font-size:12px;">
-      各地点按当地时间00:00-06:00统计逐小时降雨 · 数据源: Open-Meteo API<br>
+      各地点按当地前日 17:00 至当日 06:00统计逐小时降雨 · 数据源: Open-Meteo API<br>
       覆盖: 科特迪瓦、印尼、马来西亚、越南、老挝、柬埔寨、缅甸、云南、海南
     </div>`;
 }
@@ -2175,13 +2175,24 @@ async function loadThaiHistory() {
   }
 }
 
+function archiveStatus(meta) {
+  const cutoff = meta.cutoff?.date;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(cutoff || '') ? Date.parse(cutoff + 'T00:00:00Z') : NaN;
+  const lag = Number.isFinite(day) ? Math.max(0, Math.floor((Date.now() - day) / 86400000)) : null;
+  return `<div class="hist-note">
+    <b>历史分析口径</b> · 全天累计降雨（mm/日） · 近况比较统一截止 ${cutoff || '—'}
+    ${lag == null ? '' : ` · 距今 ${lag} 天`}<br>
+    「近30天」「近90天」均以统一截止日为锚点。17:00–次日06:00 的作业窗口统计见天气监测板块。
+  </div>`;
+}
+
 function renderThaiHistory(d) {
   const m = d.meta;
   const groups = [{ name: '全国', data: d.national }].concat(
     (m.region_order || []).map(rk => ({ name: rk, data: d.regions[rk] })));
 
   // ---- 概览 ----
-  let html = srcNote(
+  let html = archiveStatus(m) + srcNote(
     `<b>数据源：</b>${m.source}（${m.source_version}）　·　<b>基准期：</b>${m.baseline[0]}-${m.baseline[1]}　·　` +
     `<b>历史截止：</b>${m.history_end_date || NA}<br>` +
     `<b>覆盖：</b>${m.n_provinces_with_data}/${m.n_provinces_total} 个府　·　` +
@@ -2501,7 +2512,7 @@ function renderGlobalFine(d) {
   const names = Object.keys(d.countries || {});
   const avail = names.filter(n => d.countries[n].available);
 
-  let html = srcNote(
+  let html = archiveStatus(m) + srcNote(
     `<b>数据源：</b>${m.source}（${m.source_version}）　·　<b>基准期：</b>${(m.baseline || []).join('-')}　·　` +
     `<b>历史截止：</b>${m.history_end_date || NA}<br>` +
     `<b>覆盖：</b>${m.n_locations_with_data}/${m.n_locations_total} 个地点 · ${m.n_countries} 个国家/地区<br>` +
