@@ -653,7 +653,7 @@ function validMean(values) {
 
 // 2. Weighted open-tapping ratio
 function buildRatioChart(dailyData, today, totalTons, rainData) {
-  const threshold = window.__tapThreshold ?? 2;
+  const threshold = window.__tapThreshold ?? 3;
   const weights = new Map((window.__tapProvinceWeights || []).filter(p => p.name_en && p.production_tons > 0).map(p => [p.name_en, p.production_tons]));
   const rows = (Array.isArray(dailyData) ? dailyData : []).map(row => {
     let total = 0, open = 0, used = 0;
@@ -709,7 +709,7 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
   </div><p style="margin:8px 12px;color:#cbd5e1;">
     当前批次 · ${provinces.length && statusKnown
       ? `有新预报 ${fresh}/${provinces.length} 府 · ${retained.length} 府至少一个日期使用旧预报（可能是已过去日期，具体日期未记录）`
-      : '来源标记不完整'}。默认 2mm 为试行值，可调整并比较结果。
+      : '来源标记不完整'}。默认 3mm 为试行判断线，结合凌晨 02:00–06:00 降雨和树皮干燥情况判断，尚未以停割记录校准。
   </p><div class="open-tap-summary">
     <div class="open-tap-stat">
       <div class="stat-label">最近一夜实况</div>
@@ -1505,6 +1505,8 @@ async function loadWorld() {
       analysis = await analysisResp.json();
     }
     renderWorld(container, data, analysis);
+    container.insertAdjacentHTML('beforeend', '<div id="world-night-comparison">夜间对比加载中…</div>');
+    renderNightComparisons('world-night-comparison', false);
   } catch (e) {
     container.innerHTML = `<div class="error-state">
       <div style="font-size:40px;margin-bottom:8px;">⚠️</div>
@@ -2232,6 +2234,7 @@ async function loadThaiHistory() {
       return;
     }
     c.innerHTML = renderThaiHistory(d);
+    renderNightComparisons('thai-night-comparison', true);
     window.__thaiHistory = d;
     const sel = document.getElementById('thai-prov-sel');
     if (sel) {
@@ -2262,13 +2265,45 @@ function archiveStatus(meta) {
   </div>`;
 }
 
+async function renderNightComparisons(containerId, thai) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  try {
+    const response = await fetch('night_comparison.json?_t=' + Date.now());
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    const names = thai ? ['泰国', '泰国·泰南', '泰国·泰东北', '泰国·泰北', '泰国·泰中/其他'] :
+      ['印尼', '马来西亚', '越南', '科特迪瓦', '柬埔寨', '老挝', '缅甸', '中国云南', '中国海南'];
+    const delta = (a, b) => a == null || b == null ? '—' : b === 0 ? (a === 0 ? '0.0%' : '基期为零') : `${a >= b ? '+' : ''}${((a - b) / b * 100).toFixed(1)}%`;
+    const groups = names.filter(n => data.groups[n]);
+    const row = (name, span) => {
+      const v = data.groups[name][span];
+      return `<tr><th>${name}</th><td>${v.current == null ? '—' : v.current.toFixed(1)}</td><td>${v.previous == null ? '—' : v.previous.toFixed(1)}</td><td>${delta(v.current, v.previous)}</td><td>${v.last_year == null ? '—' : v.last_year.toFixed(1)}</td><td>${delta(v.current, v.last_year)}</td><td>${v.sample}/${v.total_locations}</td></tr>`;
+    };
+    const table = span => `<div style="overflow-x:auto"><table class="hist-table"><thead><tr><th>产区</th><th>本期 mm</th><th>上期 mm</th><th>环比</th><th>去年同期 mm</th><th>同比</th><th>同样本数</th></tr></thead><tbody>${groups.map(n => row(n, span)).join('')}</tbody></table></div>`;
+    const max = Math.max(1, ...groups.flatMap(n => Object.values(data.groups[n].week).filter(x => typeof x === 'number' && x >= 0).slice(0, 3)));
+    const chart = `<div class="world-analysis-grid">${groups.map(n => {
+      const w = data.groups[n].week;
+      const bar = (label, value, color) => `<div>${label} ${value == null ? '—' : value.toFixed(1) + ' mm'}<div style="height:6px;background:${color};width:${value == null ? 0 : Math.min(100, value / max * 100)}%"></div></div>`;
+      return `<div class="world-country-card"><b>${n}</b>${bar('本期', w.current, '#3b82f6')}${bar('上期', w.previous, '#f59e0b')}${bar('去年同期', w.last_year, '#94a3b8')}</div>`;
+    }).join('')}</div>`;
+    box.innerHTML = `<div class="analysis-section"><div class="analysis-header"><h2>夜间 13 小时 · 同比与环比</h2></div><div class="analysis-body open">
+      <p>统一截止 ${data.cutoff}，当地前日 17:00 至当日 06:00。${thai ? '泰国按可匹配的产量权重加权。' : '各国地点等权，不代表产量份额。'} 三个区间均完整的同一批地点参与比较。</p>
+      <h3>连续 7 夜累计</h3><p>本期 ${data.periods.week.join(' 至 ')} · 上期 ${data.periods.previous_week.join(' 至 ')} · 去年 ${data.periods.last_year_week.join(' 至 ')}</p>${chart}${table('week')}
+      <h3>连续 30 夜累计</h3><p>本期 ${data.periods.month.join(' 至 ')} · 上期 ${data.periods.previous_month.join(' 至 ')} · 去年 ${data.periods.last_year_month.join(' 至 ')}</p>${table('month')}
+      <p>来源：Open-Meteo 历史再分析逐小时降雨，缺测不补零；连续 30 夜环比不等同自然月环比。</p></div></div>`;
+  } catch (error) {
+    box.textContent = '夜间同比数据暂不可用：' + error.message;
+  }
+}
+
 function renderThaiHistory(d) {
   const m = d.meta;
   const groups = [{ name: '全国', data: d.national }].concat(
     (m.region_order || []).map(rk => ({ name: rk, data: d.regions[rk] })));
 
   // ---- 概览 ----
-  let html = archiveStatus(m) + srcNote(
+  let html = `<div id="thai-night-comparison">夜间对比加载中…</div>` + archiveStatus(m) + srcNote(
     `<b>数据源：</b>${m.source}（${m.source_version}）　·　<b>基准期：</b>${m.baseline[0]}-${m.baseline[1]}　·　` +
     `<b>历史截止：</b>${m.history_end_date || NA}<br>` +
     `<b>覆盖：</b>${m.n_provinces_with_data}/${m.n_provinces_total} 个府　·　` +
@@ -2563,6 +2598,7 @@ async function loadGlobalFine() {
     }
     window.__globalFine = d;
     c.innerHTML = renderGlobalFine(d);
+    renderNightComparisons('global-night-comparison', false);
     const sel = document.getElementById('gl-loc-sel');
     if (sel) {
       const firstC = Object.keys(d.countries || {}).find(n => d.countries[n] && d.countries[n].available) ||
@@ -2588,7 +2624,7 @@ function renderGlobalFine(d) {
   const names = Object.keys(d.countries || {});
   const avail = names.filter(n => d.countries[n].available);
 
-  let html = archiveStatus(m) + srcNote(
+  let html = `<div id="global-night-comparison">夜间对比加载中…</div>` + archiveStatus(m) + srcNote(
     `<b>数据源：</b>${m.source}（${m.source_version}）　·　<b>基准期：</b>${(m.baseline || []).join('-')}　·　` +
     `<b>历史截止：</b>${m.history_end_date || NA}<br>` +
     `<b>覆盖：</b>${m.n_locations_with_data}/${m.n_locations_total} 个地点 · ${m.n_countries} 个国家/地区<br>` +
