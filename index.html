@@ -501,7 +501,13 @@ body {
 function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  const loaders = { world: loadWorld, thaihist: loadThaiHistory, globalfine: loadGlobalFine };
+  if (loaders[name] && !window.__loadedViews[name]) {
+    window.__loadedViews[name] = true;
+    loaders[name]();
+  }
 }
+window.__loadedViews = { thailand: true };
 
 // ============================================================
 //  Threshold & helpers (shared)
@@ -610,21 +616,21 @@ function getLocationDates(lv) {
 // 1. Threshold explanation
 function buildThresholdSection() {
   const rows = [
-    { range: '<0.5mm', label: '安全', color: '#86efac', reason: '微量降水（露水/轻雾），割面可自然干燥，胶乳不稀释', impact: '适合割胶' },
-    { range: '0.5~2mm', label: '轻度', color: '#fde68a', reason: '割面湿润但胶乳可收集，需擦干再割，效率略降', impact: '可勉强割胶' },
-    { range: '2~5mm', label: '中度', color: '#fdba74', reason: '雨量足以冲淡胶乳、引起割面流胶，林中湿度高易诱发割面病害（死皮病/条溃疡）', impact: '建议推迟' },
-    { range: '5~10mm', label: '重度', color: '#fca5a5', reason: '胶乳被雨水冲走/溢流，胶工湿身操作风险升高，弃割率大增', impact: '不宜割胶' },
-    { range: '>10mm', label: '极端', color: '#fca5a5', reason: '暴雨/持续降雨，割面大量流胶、次日凝固堵塞割线，林中泥泞无法作业', impact: '停止割胶' },
+    { range: '<0.5mm', label: '安全', color: '#86efac', reason: '模型分级：累计雨量低于 0.5mm', impact: '较低降雨' },
+    { range: '0.5~<2mm', label: '轻度', color: '#fde68a', reason: '模型分级：累计雨量低于 2mm', impact: '关注现场条件' },
+    { range: '2~<5mm', label: '中度', color: '#fdba74', reason: '模型分级：累计雨量达到 2mm', impact: '关注降雨影响' },
+    { range: '5~<10mm', label: '重度', color: '#fca5a5', reason: '模型分级：累计雨量达到 5mm', impact: '较高降雨风险' },
+    { range: '≥10mm', label: '极端', color: '#fca5a5', reason: '模型分级：累计雨量达到 10mm', impact: '高降雨风险' },
   ];
   let html = `<table class="threshold-table">
-    <thead><tr><th>夜间总雨量</th><th>等级</th><th>设定理由</th><th>操作建议</th></tr></thead><tbody>`;
+    <thead><tr><th>夜间总雨量</th><th>模型等级</th><th>分级口径</th><th>提示</th></tr></thead><tbody>`;
   for (const r of rows) {
     html += `<tr><td style="font-weight:600;">${r.range}</td><td style="color:${r.color};">${r.label}</td><td style="color:#94a3b8;">${r.reason}</td><td style="font-weight:500;color:${r.color};">${r.impact}</td></tr>`;
   }
   html += `</tbody></table>
   <div style="margin-top:10px;font-size:12px;color:#475569;line-height:1.6;">
-    💡 <strong>核心原理</strong>：橡胶割胶的黄金窗口是<strong>清晨 02:00~06:00</strong>（排胶高峰期），此时降雨会直接损失胶乳产量。<br>
-    💡 设定前日 17:00 至当日 06:00 的 13 小时累计雨量作为判断标准，刚好覆盖割胶作业窗口。<br>
+    💡 <strong>模型说明</strong>：下列等级和 &lt;2mm 规则沿用原有设定，13 小时窗口的阈值尚未用现场割胶记录校准，请结合实际情况判断。<br>
+    💡 使用当地前日 17:00 至当日 06:00 的 13 小时累计雨量。<br>
     💡 <strong>「可开割」= 安全 + 轻度（< 2mm）</strong>，实际生产中部分胶农在轻度条件下仍会割胶。<br>
     💡 「加权可开割占比」= 以各府产量(吨)为权重，计算每日夜间降雨&lt;2mm 的府产量占总产量的百分比。
   </div>`;
@@ -674,10 +680,14 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
     delta > 2 ? '开割条件改善 ↑' : delta < -2 ? '开割条件恶化 ↓' : '基本持平';
   const deltaClass = delta == null ? '' : delta > 2 ? 'green' : delta < -2 ? 'red' : 'amber';
 
+  const coreHours = ['02:00', '03:00', '04:00', '05:00'];
+  const coreValues = provinces.map(p => p.forecast?.[nextDate]?.night_hours)
+    .filter(h => h && coreHours.every(k => h[k] != null && Number.isFinite(Number(h[k]))))
+    .map(h => coreHours.reduce((sum, k) => sum + Number(h[k]), 0));
   let html = `<p style="margin:8px 12px;color:#cbd5e1;">
-    预报来源 · ${provinces.length && statusKnown
-      ? `本次有新预报 ${fresh}/${provinces.length} 府 · 有旧预报补位 ${retained.length} 府（两项可重叠）`
-      : '本批来源标记不完整'}
+    当前批次 · ${provinces.length && statusKnown
+      ? `有新预报 ${fresh}/${provinces.length} 府 · ${retained.length} 府至少一个日期使用旧预报（可能是已过去日期，具体日期未记录）`
+      : '来源标记不完整'}。&lt;2mm 为未经 13 小时窗口校准的现有模型判据。
   </p><div class="open-tap-summary">
     <div class="open-tap-stat">
       <div class="stat-label">最近一夜实况</div>
@@ -690,6 +700,11 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
     <div class="stat-label">下一作业窗口 · 可开割预报</div>
     <div class="stat-value ${tonightClass}">${tonight ? fmtPct(tonight.open_pct) : '—'}</div>
     <div class="stat-sub">${todayDate || '—'} 17:00 → ${nextDate || '—'} 06:00（泰国时间） · ${tonight ? '产量覆盖 ' + fmtPct(coverage(tonight)) : '暂无该窗口预报'}</div>
+  </div>
+  <div class="open-tap-stat">
+    <div class="stat-label">核心时段 02:00–06:00 均雨</div>
+    <div class="stat-value">${coreValues.length ? validMean(coreValues).toFixed(1) + ' mm' : '—'}</div>
+    <div class="stat-sub">${nextDate || '—'} · ${coreValues.length}/${provinces.length} 府 · 府级等权</div>
   </div>
   <div class="open-tap-stat">
     <div class="stat-label">过去7天平均</div>
@@ -1216,7 +1231,7 @@ function renderThailand(container, data, analysis) {
   for (const rk in data.regions) {
     for (const pk in data.regions[rk].provinces) {
       const pv = data.regions[rk].provinces[pk];
-      const f = (pv.forecast || {})[today];
+      const f = (pv.forecast || {})[dateShiftISO(today, 1)];
       if (!f || f.night_total == null || !Number.isFinite(Number(f.night_total))) {
         tonightMissing++;
         continue;
@@ -1297,7 +1312,7 @@ function renderThailand(container, data, analysis) {
 
     let regRain = 0, regHeavy = 0, regCount = pKeys.length, regValid = 0;
     for (const pk of pKeys) {
-      const f = (rd.provinces[pk].forecast || {})[today];
+      const f = (rd.provinces[pk].forecast || {})[dateShiftISO(today, 1)];
       if (!f || f.night_total == null || !Number.isFinite(Number(f.night_total))) continue;
       const mm = Number(f.night_total);
       regValid++;
@@ -1475,7 +1490,11 @@ function getLocationToday(location, region, country) {
 
 function renderWorld(container, data, analysis) {
   const countries = data.countries;
-  const countryKeys = Object.keys(countries);
+  const priority = ['印尼', '马来西亚', '越南', '科特迪瓦'];
+  const countryKeys = Object.keys(countries).sort((a, b) => {
+    const ai = priority.indexOf(a), bi = priority.indexOf(b);
+    return (ai < 0 ? priority.length : ai) - (bi < 0 ? priority.length : bi);
+  });
 
   let totalLocs = 0, _wHist = 0, _wForecastMissing = 0, _wRetainedForecast = 0;
   for (const ck of countryKeys) {
@@ -1522,7 +1541,7 @@ function renderWorld(container, data, analysis) {
         for (const lk in rv.locations) {
           const lv = rv.locations[lk];
           const todayLoc = getLocationToday(lv, rv, cv);
-          const lt = (lv.forecast || {})[todayLoc] || {};
+          const lt = (lv.forecast || {})[dateShiftISO(todayLoc, 1)] || {};
           if (lt.night_total == null || !Number.isFinite(Number(lt.night_total))) { worldTonightMissing++; continue; }
           worldTonightValid++;
           if (Number(lt.night_total) > 0) worldTonightRain++;
@@ -1533,7 +1552,7 @@ function renderWorld(container, data, analysis) {
       for (const lk in (cv.locations || {})) {
         const lv = cv.locations[lk];
         const todayLoc = getLocationToday(lv, null, cv);
-        const lt = (lv.forecast || {})[todayLoc] || {};
+        const lt = (lv.forecast || {})[dateShiftISO(todayLoc, 1)] || {};
         if (lt.night_total == null || !Number.isFinite(Number(lt.night_total))) { worldTonightMissing++; continue; }
         worldTonightValid++;
         if (Number(lt.night_total) > 0) worldTonightRain++;
@@ -1564,7 +1583,7 @@ function renderWorld(container, data, analysis) {
           const lv = rv.locations[lk];
           const todayLoc = getLocationToday(lv, rv, cv);
           const allDates = getLocationDates(lv);
-          const lt = (lv.forecast || {})[todayLoc] || {};
+          const lt = (lv.forecast || {})[dateShiftISO(todayLoc, 1)] || {};
 
           if (lt.night_total != null && Number.isFinite(Number(lt.night_total)) && Number(lt.night_total) > 0) {
             locRain++; if (Number(lt.night_total) >= 5) locHeavy++;
@@ -1594,7 +1613,7 @@ function renderWorld(container, data, analysis) {
         const lv = cv.locations[lk];
         const todayLoc = getLocationToday(lv, null, cv);
         const allDates = getLocationDates(lv);
-        const lt = (lv.forecast || {})[todayLoc] || {};
+        const lt = (lv.forecast || {})[dateShiftISO(todayLoc, 1)] || {};
 
         if (lt.night_total != null && Number.isFinite(Number(lt.night_total)) && Number(lt.night_total) > 0) {
           locRain++; if (Number(lt.night_total) >= 5) locHeavy++;
@@ -2739,9 +2758,6 @@ window.__renderGLoc = function (lid) {
 })();
 
 loadThailand();
-loadWorld();
-loadThaiHistory();
-loadGlobalFine();
 </script>
 </body>
 </html>
