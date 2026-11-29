@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-11-29 15:35:06",
+  "generated_at": "2026-11-29 21:59:17",
   "thresholds": [
     {
       "max": 0.5,
       "label": "安全",
       "cls": "safe",
       "emoji": "✅",
-      "reason": "微量降水（露水/轻雾），割面可自然干燥，胶乳不稀释",
+      "reason": "13小时累计雨量试行分级，尚待现场停割记录校准",
       "impact": "适合割胶"
     },
     {
-      "max": 2,
+      "max": 3,
       "label": "轻度",
       "cls": "light",
       "emoji": "⚠️",
-      "reason": "割面湿润但胶乳可收集，需擦干再割，效率略降",
+      "reason": "13小时累计雨量试行分级，尚待现场停割记录校准",
       "impact": "可勉强割胶"
     },
     {
@@ -22,7 +22,7 @@
       "label": "中度",
       "cls": "moderate",
       "emoji": "⚠️",
-      "reason": "雨量足以冲淡胶乳、引起割面流胶，林中湿度高易诱发割面病害",
+      "reason": "13小时累计雨量试行分级，尚待现场停割记录校准",
       "impact": "建议推迟"
     },
     {
@@ -30,7 +30,7 @@
       "label": "重度",
       "cls": "heavy",
       "emoji": "🔴",
-      "reason": "胶乳被雨水冲走/溢流，胶工湿身操作风险升高，弃割率大增",
+      "reason": "13小时累计雨量试行分级，尚待现场停割记录校准",
       "impact": "不宜割胶"
     },
     {
@@ -38,17 +38,16 @@
       "label": "极端",
       "cls": "extreme",
       "emoji": "⛔",
-      "reason": "暴雨/持续降雨，割面大量流胶、次日凝固堵塞割线，无法作业",
+      "reason": "13小时累计雨量试行分级，尚待现场停割记录校准",
       "impact": "停止割胶"
     }
   ],
   "threshold_notes": [
     "数据源：Open-Meteo API（历史 ERA5 + 预报数据）",
     "「可割胶」= 安全 + 轻度（< 2mm），实际生产中部分胶农在轻度条件下仍会割胶",
-    "「不宜割胶」= 中度及以上（>= 2mm），建议推迟/停止",
-    "加权可开割占比 = 以各府产量(吨)为权重，计算每日夜间降雨<2mm的府产量占总产量的百分比",
     "数据说明：period=past 表示该日数值主要来自再分析实况(history)，period=forecast 表示来自预报；缺失数据一律不计入分子分母，不以 0 代替。",
-    "判断窗口：当地前日17:00至当日06:00，共13小时，按结束日归档。"
+    "判断窗口：当地前日17:00至当日06:00，共13小时，按结束日归档。",
+    "试行判据：17:00至次日06:00降雨低于3mm计为可开割，按有数据府产量加权，尚需现场记录校准。"
   ],
   "thailand": {
     "regions": {
@@ -1829,17 +1828,17 @@
         "date": "2026-11-23",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3639314.0,
-        "open_pct": 75.2,
-        "closed_pct": 24.8,
+        "open_production_tons": 3737995.0,
+        "open_pct": 77.3,
+        "closed_pct": 22.7,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 55.8,
+            "open_pct": 59.5,
             "total_tons": 2710927.0,
-            "open_tons": 1513191.0
+            "open_tons": 1611872.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -1862,17 +1861,17 @@
         "date": "2026-11-24",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3264369.0,
-        "open_pct": 67.5,
-        "closed_pct": 32.5,
+        "open_production_tons": 3685567.0,
+        "open_pct": 76.2,
+        "closed_pct": 23.8,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 42.0,
+            "open_pct": 57.5,
             "total_tons": 2710927.0,
-            "open_tons": 1138246.0
+            "open_tons": 1559444.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -1895,17 +1894,17 @@
         "date": "2026-11-25",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 2997971.0,
-        "open_pct": 62.0,
-        "closed_pct": 38.0,
+        "open_production_tons": 3597323.0,
+        "open_pct": 74.4,
+        "closed_pct": 25.6,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 32.2,
+            "open_pct": 54.3,
             "total_tons": 2710927.0,
-            "open_tons": 871848.0
+            "open_tons": 1471200.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -1928,17 +1927,17 @@
         "date": "2026-11-26",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3502331.0,
-        "open_pct": 72.4,
-        "closed_pct": 27.6,
+        "open_production_tons": 4009372.0,
+        "open_pct": 82.9,
+        "closed_pct": 17.1,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 55.8,
+            "open_pct": 74.4,
             "total_tons": 2710927.0,
-            "open_tons": 1513191.0
+            "open_tons": 2016354.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -1946,9 +1945,9 @@
             "open_tons": 1419864.0
           },
           "泰北": {
-            "open_pct": 54.8,
+            "open_pct": 56.1,
             "total_tons": 303083.0,
-            "open_tons": 166100.0
+            "open_tons": 169978.0
           },
           "泰中/其他": {
             "open_pct": 100.0,
@@ -1961,17 +1960,17 @@
         "date": "2026-11-27",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3847760.0,
-        "open_pct": 79.5,
-        "closed_pct": 20.5,
+        "open_production_tons": 4040876.0,
+        "open_pct": 83.5,
+        "closed_pct": 16.5,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 66.8,
+            "open_pct": 73.9,
             "total_tons": 2710927.0,
-            "open_tons": 1809695.0
+            "open_tons": 2002811.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -1994,17 +1993,17 @@
         "date": "2026-11-28",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3220713.0,
-        "open_pct": 66.6,
-        "closed_pct": 33.4,
+        "open_production_tons": 3501134.0,
+        "open_pct": 72.4,
+        "closed_pct": 27.6,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 40.4,
+            "open_pct": 50.7,
             "total_tons": 2710927.0,
-            "open_tons": 1094590.0
+            "open_tons": 1375011.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2027,17 +2026,17 @@
         "date": "2026-11-29",
         "period": "past",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 4159193.0,
-        "open_pct": 86.0,
-        "closed_pct": 14.0,
+        "open_production_tons": 4655465.0,
+        "open_pct": 96.2,
+        "closed_pct": 3.8,
         "provs_used": 66,
         "n_source_history": 66,
         "n_source_forecast": 0,
         "regions": {
           "泰南": {
-            "open_pct": 75.0,
+            "open_pct": 93.3,
             "total_tons": 2710927.0,
-            "open_tons": 2033070.0
+            "open_tons": 2529342.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2126,17 +2125,17 @@
         "date": "2026-12-02",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 4168296.0,
-        "open_pct": 86.2,
-        "closed_pct": 13.8,
+        "open_production_tons": 4650125.0,
+        "open_pct": 96.1,
+        "closed_pct": 3.9,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 75.3,
+            "open_pct": 93.1,
             "total_tons": 2710927.0,
-            "open_tons": 2042173.0
+            "open_tons": 2524002.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2192,17 +2191,17 @@
         "date": "2026-12-04",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 2842276.0,
-        "open_pct": 58.8,
-        "closed_pct": 41.2,
+        "open_production_tons": 3405801.0,
+        "open_pct": 70.4,
+        "closed_pct": 29.6,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 28.9,
+            "open_pct": 49.4,
             "total_tons": 2710927.0,
-            "open_tons": 782923.0
+            "open_tons": 1339155.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2215,9 +2214,9 @@
             "open_tons": 303083.0
           },
           "泰中/其他": {
-            "open_pct": 83.4,
+            "open_pct": 85.2,
             "total_tons": 403176.0,
-            "open_tons": 336406.0
+            "open_tons": 343699.0
           }
         }
       },
@@ -2225,17 +2224,17 @@
         "date": "2026-12-05",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3505316.0,
-        "open_pct": 72.5,
-        "closed_pct": 27.5,
+        "open_production_tons": 3728828.0,
+        "open_pct": 77.1,
+        "closed_pct": 22.9,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 50.9,
+            "open_pct": 59.1,
             "total_tons": 2710927.0,
-            "open_tons": 1379193.0
+            "open_tons": 1602705.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2258,17 +2257,17 @@
         "date": "2026-12-06",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3314295.0,
-        "open_pct": 68.5,
-        "closed_pct": 31.5,
+        "open_production_tons": 4168099.0,
+        "open_pct": 86.2,
+        "closed_pct": 13.8,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 45.7,
+            "open_pct": 77.2,
             "total_tons": 2710927.0,
-            "open_tons": 1238037.0
+            "open_tons": 2091841.0
           },
           "泰东北": {
             "open_pct": 100.0,
