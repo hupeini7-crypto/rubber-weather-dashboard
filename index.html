@@ -653,7 +653,24 @@ function validMean(values) {
 
 // 2. Weighted open-tapping ratio
 function buildRatioChart(dailyData, today, totalTons, rainData) {
-  const rows = Array.isArray(dailyData) ? dailyData : [];
+  const threshold = window.__tapThreshold ?? 2;
+  const weights = new Map((window.__tapProvinceWeights || []).filter(p => p.name_en && p.production_tons > 0).map(p => [p.name_en, p.production_tons]));
+  const rows = (Array.isArray(dailyData) ? dailyData : []).map(row => {
+    let total = 0, open = 0, used = 0;
+    const regions = {};
+    for (const [name, region] of Object.entries(rainData?.regions || {})) {
+      let regionTotal = 0, regionOpen = 0;
+      for (const p of Object.values(region.provinces || {})) {
+        const weight = weights.get(p.en);
+        const record = row.period === 'forecast' ? p.forecast?.[row.date] : (p.history?.[row.date] || p.forecast?.[row.date]);
+        if (!(weight > 0) || record?.night_total == null || !Number.isFinite(Number(record.night_total))) continue;
+        total += weight; regionTotal += weight; used++;
+        if (Number(record.night_total) < threshold) { open += weight; regionOpen += weight; }
+      }
+      if (regionTotal) regions[name] = {open_pct: 100 * regionOpen / regionTotal, total_tons: regionTotal};
+    }
+    return {...row, open_pct: total ? 100 * open / total : null, total_production_tons: total, provs_used: used, regions};
+  });
   const todayDate = today || rows.map(d => d.date).filter(Boolean).sort()[0] || null;
   const futureEnd = dateShiftISO(todayDate, 7);
   const pastDays = rows.filter(d => d.period === 'past' && d.date && d.date <= todayDate &&
@@ -684,10 +701,15 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
   const coreValues = provinces.map(p => p.forecast?.[nextDate]?.night_hours)
     .filter(h => h && coreHours.every(k => h[k] != null && Number.isFinite(Number(h[k]))))
     .map(h => coreHours.reduce((sum, k) => sum + Number(h[k]), 0));
-  let html = `<p style="margin:8px 12px;color:#cbd5e1;">
+  let html = `<div style="margin:8px 12px;color:#cbd5e1;line-height:1.8">
+    <label for="tap-threshold">13 小时试行阈值（mm）</label>
+    <input id="tap-threshold" type="number" min="0" max="100" step="0.5" value="${threshold}" style="width:80px;padding:6px;">
+    <button type="button" onclick="window.__setTapThreshold()">重新计算</button>
+    <span>累计雨量低于阈值计入。仅重算此区块及七夜热力表，其他固定等级仍使用原来的试行规则。需结合现场记录校准。</span>
+  </div><p style="margin:8px 12px;color:#cbd5e1;">
     当前批次 · ${provinces.length && statusKnown
       ? `有新预报 ${fresh}/${provinces.length} 府 · ${retained.length} 府至少一个日期使用旧预报（可能是已过去日期，具体日期未记录）`
-      : '来源标记不完整'}。&lt;2mm 为未经 13 小时窗口校准的现有模型判据。
+      : '来源标记不完整'}。默认 2mm 为试行值，可调整并比较结果。
   </p><div class="open-tap-summary">
     <div class="open-tap-stat">
       <div class="stat-label">最近一夜实况</div>
@@ -766,7 +788,7 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
   html += `</div>
   <div style="font-size:11px;color:#475569;margin-top:4px;">
     📊 = 历史实况 · 🔮 = 预报数据 &nbsp;|&nbsp; 绿色≥70% 良好 · 黄色40-70% 一般 · 红色&lt;40% 较差<br>
-    💡 每条表示：当晚夜雨&lt;2mm（可割）的府，按产量加权后的产能占比。历史实况缺失时不显示为0，也不进行改善/恶化比较。
+    💡 每条表示：当晚夜雨低于 ${threshold}mm 的府，按产量加权后的占比。缺测不计入。
   </div>`;
   return html;
 }
@@ -1050,7 +1072,19 @@ function buildWorldTrendAnalysis(worldData) {
     return html || '<div style="color:#94a3b8;margin:4px 0;">— 暂无满足条件且数据充足的地点 —</div>';
   };
 
-  let alertHtml = `<div style="font-size:12px;color:#64748b;margin:0 12px 10px;">
+  const weekComparison = Object.entries(worldData).map(([name, country]) => {
+    const paired = (country.locations || []).filter(p => p.past_avg != null && p.fcast_avg != null && Number.isFinite(Number(p.past_avg)) && Number.isFinite(Number(p.fcast_avg)));
+    return {name, count: paired.length, past: validMean(paired.map(p => p.past_avg)), future: validMean(paired.map(p => p.fcast_avg))};
+  }).filter(x => x.count);
+  const weekMax = Math.max(1, ...weekComparison.flatMap(x => [x.past, x.future]));
+  let alertHtml = `<div class="world-analysis-grid">${weekComparison.map(x => `<div class="world-country-card">
+    <div class="wc-name">${countryDisplay[x.name] || x.name}</div>
+    <div class="wc-prod">同样本 ${x.count} 地点 · 等权 · mm/夜</div>
+    <div>过去 7 夜 ${x.past.toFixed(1)} <div style="height:7px;background:#3b82f6;width:${x.past / weekMax * 100}%"></div></div>
+    <div>未来 7 夜预报 ${x.future.toFixed(1)} <div style="height:7px;background:#f59e0b;width:${x.future / weekMax * 100}%"></div></div>
+    <div class="wc-change">${x.past > 0 ? ((x.future - x.past) / x.past * 100).toFixed(0) + '%' : (x.future > 0 ? '由零转雨' : '持平')} · 预报相对过去</div>
+  </div>`).join('')}</div><div style="font-size:12px;color:#94a3b8;margin:0 12px 10px;">比较未来预报与最近实况，并非两个已完成自然周的环比；非产量加权。</div>
+  <div style="font-size:12px;color:#64748b;margin:0 12px 10px;">
     📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">2mm</b> 视为达到<b>中度</b>影响级别；周均值至少需要5个有效日期。
   </div>`;
   alertHtml += `<div class="alert-box">
@@ -1176,6 +1210,18 @@ function loadFailHint() {
 }
 
 function renderThailand(container, data, analysis) {
+  window.__tapProvinceWeights = analysis?.thailand?.all_provinces || [];
+  window.__setTapThreshold = () => {
+    const field = document.getElementById('tap-threshold');
+    const value = Number(field?.value);
+    if (!field || field.value.trim() === '' || !Number.isFinite(value) || value < 0 || value > 100) {
+      if (field) { field.setCustomValidity('请输入 0 到 100 的数值'); field.reportValidity(); field.setCustomValidity(''); }
+      return;
+    }
+    window.__tapThreshold = value;
+    renderThailand(container, data, analysis);
+    document.getElementById('tap-threshold')?.focus();
+  };
   const systemToday = getDateForOffset(7); // 泰国当地日期
   const today = data.today && data.today > systemToday ? data.today : systemToday;
   const _thUpdatedAt = data.updated ? Date.parse(data.updated) : NaN;
@@ -2125,7 +2171,19 @@ function ytdCompareBlock(yc, opt) {
       .map(m => m.base_years);
     _by = _bs.length ? Math.min.apply(null, _bs) : null;
   }
+  const completed = (yc.months || []).filter(m => m.in_window && m.complete && HAS(m.y_target));
+  const last = completed[completed.length - 1];
+  const prev = completed[completed.length - 2];
+  const monthlyChange = last && prev && Number(prev.y_target) !== 0 ?
+    (Number(last.y_target) - Number(prev.y_target)) / Number(prev.y_target) * 100 : null;
   let h = `<div class="hist-summary">
+    ${card('最近完整月 · 同比去年', last ? anomChip(last.yoy_pct) : NA, last ? `${last.month_zh} · 当月 vs 去年同月` : '暂无完整月份')}
+    ${card('最近完整月 · 环比上月', last && prev ? anomChip(monthlyChange) : NA, last && prev ? `${last.month_zh} vs ${prev.month_zh} · 完整自然月` : '暂无连续完整月份')}
+    ${card('年初至今 · 同比去年', anomChip(y.yoy_pct), `截至 ${yc.cutoff_date || NA} · 同期对比`)}
+  </div><div class="cmp-note">此处为全天累计降雨（mm/日），月环比使用最近两个完整自然月；年初至今同比使用同一截止日。夜间 13 小时指标见监测页。</div>
+  <div style="font-size:13px;color:#cbd5e1;font-weight:600;">今年、去年与常年同期月度对比</div>
+  ${multiMonthChart(yc.months, { ty: ty + '年', ly: ly + '年' })}
+  <div class="hist-summary">
     ${card(ty + '年累计<br><span style="font-size:11px;color:#64748b;">截至 ' + (yc.cutoff_date || NA) + '</span>',
       nfmtU(y.target, ' mm', 0), nm + ' · 统一截止日口径')}
     ${card(ly + '年同期', nfmtU(y.last, ' mm', 0), '同为 1月1日–' + md)}
@@ -2150,8 +2208,7 @@ function ytdCompareBlock(yc, opt) {
     <b>缺失处理：</b>缺测日不补零、不按天数放大；缺数据一律显示「暂无数据」，不按 0mm 计入。
     ${yc.note ? '<br><b>生成口径：</b>' + yc.note : ''}
   </div>`;
-  h += `<div style="font-size:12px;color:#94a3b8;margin:12px 0 2px;font-weight:600;">月度对比（${ty} / ${ly} / 常年同期）</div>`;
-  h += multiMonthChart(yc.months, { ty: ty + '年', ly: ly + '年' });
+  h += `<div style="font-size:12px;color:#94a3b8;margin:12px 0 2px;font-weight:600;">月度对比明细（${ty} / ${ly} / 常年同期）</div>`;
   h += monthCmpTable(yc.months, ty + '年', ly + '年');
   h += `<div style="font-size:12px;color:#94a3b8;margin:14px 0 2px;font-weight:600;">年度累计曲线</div>`;
   h += cumLineChart(yc.cumulative, { ty: ty + '年', ly: ly + '年' });
@@ -2537,6 +2594,16 @@ function renderGlobalFine(d) {
     `<b>覆盖：</b>${m.n_locations_with_data}/${m.n_locations_total} 个地点 · ${m.n_countries} 个国家/地区<br>` +
     `<b>聚合方式：</b><span class="warn">等权平均</span> —— ${(m.weighting || {}).note || NA}`);
 
+  const countryAnomalies = avail.map(name => ({name, data: d.countries[name]}))
+    .filter(item => HAS(item.data.recent_30?.anom_pct));
+  if (countryAnomalies.length) {
+    html += `<div class="analysis-section"><div class="analysis-header"><h2>各产区近 30 天降雨距平</h2></div>
+      <div class="analysis-body open"><p>全天累计雨量相对 1991–2020 年同日历区间，国家内地点等权，截止 ${m.cutoff?.date || NA}。</p>
+      ${countryAnomalies.map(item => barRow(item.name, item.data.recent_30.anom_pct,
+        Math.max(1, ...countryAnomalies.map(x => Math.abs(Number(x.data.recent_30.anom_pct)))),
+        anomCls(item.data.recent_30.anom_pct), `${Number(item.data.recent_30.anom_pct) > 0 ? '+' : ''}${Number(item.data.recent_30.anom_pct).toFixed(1)}%`)).join('')}
+      </div></div>`;
+  }
   if ((d.summary_text || []).length) {
     html += `<div class="hist-note">${d.summary_text.map(t => '· ' + t).join('<br>')}</div>`;
   }
