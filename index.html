@@ -514,7 +514,7 @@ window.__loadedViews = { thailand: true };
 // ============================================================
 const THRESHOLDS = [
   { max: 0.5,  label: '安全',   cls: 'safe',    emoji: '✅', tip: '适合割胶' },
-  { max: 3,    label: '轻度',   cls: 'light',   emoji: '⚠️', tip: '可勉强割胶' },
+  { max: 4,    label: '轻度',   cls: 'light',   emoji: '⚠️', tip: '可勉强割胶' },
   { max: 5,    label: '中度',   cls: 'moderate',emoji: '⚠️', tip: '建议推迟' },
   { max: 10,   label: '重度',   cls: 'heavy',   emoji: '🔴', tip: '不宜割胶' },
   { max: Infinity, label: '极端', cls: 'extreme',emoji: '⛔', tip: '停止割胶' },
@@ -617,8 +617,8 @@ function getLocationDates(lv) {
 function buildThresholdSection() {
   const rows = [
     { range: '<0.5mm', label: '安全', color: '#86efac', reason: '模型分级：累计雨量低于 0.5mm', impact: '较低降雨' },
-    { range: '0.5~<3mm', label: '轻度', color: '#fde68a', reason: '模型分级：累计雨量低于 3mm', impact: '关注现场条件' },
-    { range: '3~<5mm', label: '中度', color: '#fdba74', reason: '模型分级：累计雨量达到 3mm', impact: '关注降雨影响' },
+    { range: '0.5~<4mm', label: '轻度', color: '#fde68a', reason: '模型分级：累计雨量低于 4mm', impact: '关注现场条件' },
+    { range: '4~<5mm', label: '中度', color: '#fdba74', reason: '模型分级：累计雨量达到 4mm', impact: '关注降雨影响' },
     { range: '5~<10mm', label: '重度', color: '#fca5a5', reason: '模型分级：累计雨量达到 5mm', impact: '较高降雨风险' },
     { range: '≥10mm', label: '极端', color: '#fca5a5', reason: '模型分级：累计雨量达到 10mm', impact: '高降雨风险' },
   ];
@@ -629,10 +629,10 @@ function buildThresholdSection() {
   }
   html += `</tbody></table>
   <div style="margin-top:10px;font-size:12px;color:#475569;line-height:1.6;">
-    💡 <strong>模型说明</strong>：下列等级和 &lt;3mm 规则为试行设定，13 小时窗口的阈值尚未用现场割胶记录校准，请结合实际情况判断。<br>
+    💡 <strong>模型说明</strong>：下列等级和 &lt;4mm 规则为试行设定，13 小时窗口的阈值尚未用现场割胶记录校准，请结合实际情况判断。<br>
     💡 使用当地前日 17:00 至当日 06:00 的 13 小时累计雨量。<br>
-    💡 <strong>「可开割」= 安全 + 轻度（< 3mm）</strong>，实际生产中部分胶农在轻度条件下仍会割胶。<br>
-    💡 「加权可开割占比」= 以各府产量(吨)为权重，计算每日夜间降雨&lt;3mm 的府产量占总产量的百分比。
+    💡 <strong>「可开割」= 安全 + 轻度（< 4mm）</strong>，实际生产中部分胶农在轻度条件下仍会割胶。<br>
+    💡 「加权可开割占比」= 以各府产量(吨)为权重，计算每日夜间降雨&lt;4mm 的府产量占总产量的百分比。
   </div>`;
   return html;
 }
@@ -653,7 +653,7 @@ function validMean(values) {
 
 // 2. Weighted open-tapping ratio
 function buildRatioChart(dailyData, today, totalTons, rainData) {
-  const threshold = window.__tapThreshold ?? 3;
+  const threshold = window.__tapThreshold ?? 4;
   const weights = new Map((window.__tapProvinceWeights || []).filter(p => p.name_en && p.production_tons > 0).map(p => [p.name_en, p.production_tons]));
   const rows = (Array.isArray(dailyData) ? dailyData : []).map(row => {
     let total = 0, open = 0, used = 0;
@@ -705,11 +705,11 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
     <label for="tap-threshold">13 小时试行阈值（mm）</label>
     <input id="tap-threshold" type="number" min="0" max="100" step="0.5" value="${threshold}" style="width:80px;padding:6px;">
     <button type="button" onclick="window.__setTapThreshold()">重新计算</button>
-    <span>累计雨量低于阈值计入。仅重算此区块及七夜热力表，其他固定等级使用默认 3mm 试行规则。需结合现场记录校准。</span>
+    <span>累计雨量低于阈值计入。仅重算此区块及七夜热力表，其他固定等级使用默认 4mm 试行规则。需结合现场记录校准。</span>
   </div><p style="margin:8px 12px;color:#cbd5e1;">
     当前批次 · ${provinces.length && statusKnown
       ? `有新预报 ${fresh}/${provinces.length} 府 · ${retained.length} 府至少一个日期使用旧预报（可能是已过去日期，具体日期未记录）`
-      : '来源标记不完整'}。默认 3mm 为试行判断线，结合凌晨 02:00–06:00 降雨和树皮干燥情况判断，尚未以停割记录校准。
+      : '来源标记不完整'}。默认 4mm 为试行判断线，结合凌晨 02:00–06:00 降雨和树皮干燥情况判断，尚未以停割记录校准。
   </p><div class="open-tap-summary">
     <div class="open-tap-stat">
       <div class="stat-label">最近一夜实况</div>
@@ -882,7 +882,7 @@ function buildProvRanking(regions) {
 function buildAlertSection(regions) {
   const regionOrder = ['泰南', '泰东北', '泰北', '泰中/其他'];
   const regionEmoji = { '泰南': '🌴', '泰东北': '🌾', '泰北': '⛰️', '泰中/其他': '🏞️' };
-  const MOD = 3; // 中度阈值：周均夜间降雨 ≥3mm/晚
+  const MOD = 4; // 中度阈值：周均夜间降雨 ≥4mm/晚
 
   const pastMod = [], fcastMod = [], rising = [], falling = [], both = [];
   for (const rk of regionOrder) {
@@ -920,7 +920,7 @@ function buildAlertSection(regions) {
   };
 
   let html = `<div style="font-size:12px;color:#64748b;margin:0 12px 10px;">
-    📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">3mm</b> 视为达到<b>中度</b>影响级别；括号内为周均夜雨数值
+    📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">4mm</b> 视为达到<b>中度</b>影响级别；括号内为周均夜雨数值
   </div>`;
 
   html += `<div class="alert-box">
@@ -934,17 +934,17 @@ function buildAlertSection(regions) {
   </div>`;
 
   html += `<div class="alert-box">
-    <div class="alert-title">📈 ③ 两周对比 · 降雨增多并升至中度（上周&lt;3mm → 未来≥3mm，共${rising.length}府）</div>
+    <div class="alert-title">📈 ③ 两周对比 · 降雨增多并升至中度（上周&lt;4mm → 未来≥4mm，共${rising.length}府）</div>
     ${regLine(rising, x => `${x.name} <span style="color:#86efac;">${x.past.toFixed(1)}</span>→<b style="color:#fca5a5;">${x.fcast.toFixed(1)}</b>`)}
   </div>`;
 
   html += `<div class="alert-box good">
-    <div class="alert-title">📉 ④ 两周对比 · 从中度以上回落至低于中度（上周≥3mm → 未来&lt;3mm，共${falling.length}府）</div>
+    <div class="alert-title">📉 ④ 两周对比 · 从中度以上回落至低于中度（上周≥4mm → 未来&lt;4mm，共${falling.length}府）</div>
     ${regLine(falling, x => `${x.name} <span style="color:#fca5a5;">${x.past.toFixed(1)}</span>→<b style="color:#86efac;">${x.fcast.toFixed(1)}</b>`)}
   </div>`;
 
   html += `<div class="alert-box warning">
-    <div class="alert-title">🔁 ⑤ 两周对比 · 持续中度以上（过去+未来均≥3mm，共${both.length}府）</div>
+    <div class="alert-title">🔁 ⑤ 两周对比 · 持续中度以上（过去+未来均≥4mm，共${both.length}府）</div>
     ${regLine(both, x => `${x.name} ${x.past.toFixed(1)}→${x.fcast.toFixed(1)} ${x.fcast > x.past ? '<span style="color:#fca5a5;">↑增多</span>' : x.fcast < x.past ? '<span style="color:#86efac;">↓减少</span>' : '<span style="color:#94a3b8;">→持平</span>'}`)}
   </div>`;
 
@@ -1036,7 +1036,7 @@ function buildWorldTrendAnalysis(worldData) {
     '中国云南': '🇨🇳 中国·云南', '中国海南': '🇨🇳 中国·海南'
   };
 
-  const MOD = 3;
+  const MOD = 4;
   const pastMod = [], fcastMod = [], rising = [], falling = [], both = [];
   for (const ck in worldData) {
     const c = worldData[ck];
@@ -1085,7 +1085,7 @@ function buildWorldTrendAnalysis(worldData) {
     <div class="wc-change">${x.past > 0 ? ((x.future - x.past) / x.past * 100).toFixed(0) + '%' : (x.future > 0 ? '由零转雨' : '持平')} · 预报相对过去</div>
   </div>`).join('')}</div><div style="font-size:12px;color:#94a3b8;margin:0 12px 10px;">比较未来预报与最近实况，并非两个已完成自然周的环比；非产量加权。</div>
   <div style="font-size:12px;color:#64748b;margin:0 12px 10px;">
-    📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">3mm</b> 视为达到<b>中度</b>影响级别；周均值至少需要5个有效日期。
+    📏 判定标准：周均夜间降雨（mm/晚）≥ <b style="color:#fde68a;">4mm</b> 视为达到<b>中度</b>影响级别；周均值至少需要5个有效日期。
   </div>`;
   alertHtml += `<div class="alert-box">
     <div class="alert-title">🌧 ① 过去一周夜雨已达中度的地区（共${pastMod.length}处）</div>
@@ -1096,15 +1096,15 @@ function buildWorldTrendAnalysis(worldData) {
     ${countryLine(fcastMod, x => `${x.name} <b style="color:#fca5a5;">${x.fcast.toFixed(2)}</b>`)}
   </div>`;
   alertHtml += `<div class="alert-box">
-    <div class="alert-title">📈 ③ 两周对比 · 降雨增多并升至中度（上周&lt;3mm → 未来≥3mm，共${rising.length}处）</div>
+    <div class="alert-title">📈 ③ 两周对比 · 降雨增多并升至中度（上周&lt;4mm → 未来≥4mm，共${rising.length}处）</div>
     ${countryLine(rising, x => `${x.name} <span style="color:#86efac;">${x.past.toFixed(2)}</span>→<b style="color:#fca5a5;">${x.fcast.toFixed(2)}</b>`)}
   </div>`;
   alertHtml += `<div class="alert-box good">
-    <div class="alert-title">📉 ④ 两周对比 · 从中度以上回落至低于中度（上周≥3mm → 未来&lt;3mm，共${falling.length}处）</div>
+    <div class="alert-title">📉 ④ 两周对比 · 从中度以上回落至低于中度（上周≥4mm → 未来&lt;4mm，共${falling.length}处）</div>
     ${countryLine(falling, x => `${x.name} <span style="color:#fca5a5;">${x.past.toFixed(2)}</span>→<b style="color:#86efac;">${x.fcast.toFixed(2)}</b>`)}
   </div>`;
   alertHtml += `<div class="alert-box warning">
-    <div class="alert-title">🔁 ⑤ 两周对比 · 持续中度以上（过去+未来均≥3mm，共${both.length}处）</div>
+    <div class="alert-title">🔁 ⑤ 两周对比 · 持续中度以上（过去+未来均≥4mm，共${both.length}处）</div>
     ${countryLine(both, x => `${x.name} ${x.past.toFixed(2)}→${x.fcast.toFixed(2)} ${x.fcast > x.past ? '<span style="color:#fca5a5;">↑增多</span>' : x.fcast < x.past ? '<span style="color:#86efac;">↓减少</span>' : '<span style="color:#94a3b8;">→持平</span>'}`)}
   </div>`;
 
@@ -1456,8 +1456,8 @@ function renderThailand(container, data, analysis) {
     <div class="legend">
       <span style="font-size:12px;color:#64748b;font-weight:500;margin-right:6px;">🌧 割胶降雨阈值:</span>
       <span class="legend-item"><span class="legend-swatch safe"></span>&lt;0.5mm 安全</span>
-      <span class="legend-item"><span class="legend-swatch light"></span>0.5~3mm 轻度</span>
-      <span class="legend-item"><span class="legend-swatch moderate"></span>3~5mm 中度</span>
+      <span class="legend-item"><span class="legend-swatch light"></span>0.5~4mm 轻度</span>
+      <span class="legend-item"><span class="legend-swatch moderate"></span>4~5mm 中度</span>
       <span class="legend-item"><span class="legend-swatch heavy"></span>5~10mm 重度</span>
       <span class="legend-item"><span class="legend-swatch extreme"></span>&gt;10mm 极端</span>
       <span style="margin-left:12px;font-size:12px;color:#475569;">
@@ -1764,8 +1764,8 @@ function renderWorld(container, data, analysis) {
     <div class="legend">
       <span style="font-size:12px;color:#64748b;font-weight:500;margin-right:6px;">🌧 割胶降雨阈值:</span>
       <span class="legend-item"><span class="legend-swatch safe"></span>&lt;0.5mm 安全</span>
-      <span class="legend-item"><span class="legend-swatch light"></span>0.5~3mm 轻度</span>
-      <span class="legend-item"><span class="legend-swatch moderate"></span>3~5mm 中度</span>
+      <span class="legend-item"><span class="legend-swatch light"></span>0.5~4mm 轻度</span>
+      <span class="legend-item"><span class="legend-swatch moderate"></span>4~5mm 中度</span>
       <span class="legend-item"><span class="legend-swatch heavy"></span>5~10mm 重度</span>
       <span class="legend-item"><span class="legend-swatch extreme"></span>&gt;10mm 极端</span>
       <span style="margin-left:12px;font-size:12px;color:#475569;">
