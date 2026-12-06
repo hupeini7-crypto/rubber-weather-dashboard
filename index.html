@@ -2261,7 +2261,7 @@ function archiveStatus(meta) {
   return `<div class="hist-note">
     <b>历史分析口径</b> · 全天累计降雨（mm/日） · 近况比较统一截止 ${cutoff || '—'}
     ${lag == null ? '' : ` · 距今 ${lag} 天`}<br>
-    「近30天」「近90天」均以统一截止日为锚点。17:00–次日06:00 的作业窗口统计见天气监测板块。
+    「近30天」「近90天」均以此日期为锚点。上方夜间对比采用独立的小时数据截止日。
   </div>`;
 }
 
@@ -2280,18 +2280,40 @@ async function renderNightComparisons(containerId, thai) {
       const v = data.groups[name][span];
       return `<tr><th>${name}</th><td>${v.current == null ? '—' : v.current.toFixed(1)}</td><td>${v.previous == null ? '—' : v.previous.toFixed(1)}</td><td>${delta(v.current, v.previous)}</td><td>${v.last_year == null ? '—' : v.last_year.toFixed(1)}</td><td>${delta(v.current, v.last_year)}</td><td>${v.sample}/${v.total_locations}</td></tr>`;
     };
-    const table = span => `<div style="overflow-x:auto"><table class="hist-table"><thead><tr><th>产区</th><th>本期 mm</th><th>上期 mm</th><th>环比</th><th>去年同期 mm</th><th>同比</th><th>同样本数</th></tr></thead><tbody>${groups.map(n => row(n, span)).join('')}</tbody></table></div>`;
-    const max = Math.max(1, ...groups.flatMap(n => Object.values(data.groups[n].week).filter(x => typeof x === 'number' && x >= 0).slice(0, 3)));
-    const chart = `<div class="world-analysis-grid">${groups.map(n => {
-      const w = data.groups[n].week;
-      const bar = (label, value, color) => `<div>${label} ${value == null ? '—' : value.toFixed(1) + ' mm'}<div style="height:6px;background:${color};width:${value == null ? 0 : Math.min(100, value / max * 100)}%"></div></div>`;
-      return `<div class="world-country-card"><b>${n}</b>${bar('本期', w.current, '#3b82f6')}${bar('上期', w.previous, '#f59e0b')}${bar('去年同期', w.last_year, '#94a3b8')}</div>`;
-    }).join('')}</div>`;
     box.innerHTML = `<div class="analysis-section"><div class="analysis-header"><h2>夜间 13 小时 · 同比与环比</h2></div><div class="analysis-body open">
-      <p>统一截止 ${data.cutoff}，当地前日 17:00 至当日 06:00。${thai ? '泰国按可匹配的产量权重加权。' : '各国地点等权，不代表产量份额。'} 三个区间均完整的同一批地点参与比较。</p>
-      <h3>连续 7 夜累计</h3><p>本期 ${data.periods.week.join(' 至 ')} · 上期 ${data.periods.previous_week.join(' 至 ')} · 去年 ${data.periods.last_year_week.join(' 至 ')}</p>${chart}${table('week')}
-      <h3>连续 30 夜累计</h3><p>本期 ${data.periods.month.join(' 至 ')} · 上期 ${data.periods.previous_month.join(' 至 ')} · 去年 ${data.periods.last_year_month.join(' 至 ')}</p>${table('month')}
-      <p>来源：Open-Meteo 历史再分析逐小时降雨，缺测不补零；连续 30 夜环比不等同自然月环比。</p></div></div>`;
+      <p>截止 ${data.cutoff} · 当地前日 17:00 至当日 06:00 · ${thai ? '按府产量加权' : '各产区内地点等权'}。每项比较使用三个区间均有完整数据的同一批地点。</p>
+      <div class="sel-row"><label>比较窗口 <select data-span><option value="week">连续 7 夜</option><option value="month">连续 30 夜</option></select></label>
+      <label>排序 <select data-order><option value="default">产区顺序</option><option value="current">本期雨量</option><option value="previous">环比增加量</option><option value="last_year">同比增加量</option></select></label></div>
+      <div data-night-result></div><p>来源：Open-Meteo 逐小时历史再分析。环比使用前一等长窗口。</p></div></div>`;
+    const spanField = box.querySelector('[data-span]');
+    const orderField = box.querySelector('[data-order]');
+    const results = box.querySelector('[data-night-result]');
+    const render = () => {
+      const span = spanField.value;
+      const order = orderField.value;
+      const sorted = [...groups];
+      const sortValue = name => {
+        const v = data.groups[name][span];
+        if (v.current == null) return -Infinity;
+        if (order === 'current') return v.current;
+        return v[order] == null ? -Infinity : v.current - v[order];
+      };
+      if (order !== 'default') sorted.sort((a,b) => sortValue(b) - sortValue(a));
+      const max = Math.max(1, ...sorted.flatMap(name => {
+        const v = data.groups[name][span];
+        return [v.current, v.previous, v.last_year];
+      }));
+      const chart = sorted.map(name => {
+        const v = data.groups[name][span];
+        const bar = (label, value, color) => `<div style="margin:6px 0">${label} ${value == null ? '—' : value.toFixed(1) + ' mm'}<div style="height:6px;background:${color};width:${value == null ? 0 : value / max * 100}%"></div></div>`;
+        return `<div class="world-country-card"><b>${name}</b><p>环比 ${delta(v.current,v.previous)} · 同比 ${delta(v.current,v.last_year)} · 样本 ${v.sample}/${v.total_locations}</p>${bar('本期',v.current,'#60a5fa')}${bar('上期',v.previous,'#f59e0b')}${bar('去年同期',v.last_year,'#94a3b8')}</div>`;
+      }).join('');
+      results.innerHTML = `<p>本期 ${data.periods[span].join(' 至 ')} · 上期 ${data.periods['previous_'+span].join(' 至 ')} · 去年同期 ${data.periods['last_year_'+span].join(' 至 ')}</p>
+        <div class="world-analysis-grid">${chart}</div><details><summary>查看比较数据表</summary><div style="overflow-x:auto"><table class="hist-table"><thead><tr><th>产区</th><th>本期 mm</th><th>上期 mm</th><th>环比</th><th>去年同期 mm</th><th>同比</th><th>同样本数</th></tr></thead><tbody>${sorted.map(n => row(n,span)).join('')}</tbody></table></div></details>`;
+    };
+    spanField.addEventListener('change', render);
+    orderField.addEventListener('change', render);
+    render();
   } catch (error) {
     box.textContent = '夜间同比数据暂不可用：' + error.message;
   }
