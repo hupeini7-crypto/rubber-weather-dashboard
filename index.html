@@ -198,28 +198,40 @@ body {
 }
 .threshold-table tr:last-child td { border-bottom: none; }
 
-/* Bar chart for weighted ratio */
-.ratio-bar-wrap { margin: 12px 0; }
-.ratio-bar-row {
-  display: flex; align-items: center; gap: 8px;
-  margin: 4px 0; font-size: 12px;
+/* Weighted open-tapping trend */
+.ratio-trend {
+  margin: 14px 12px; padding: 14px 16px 10px; border: 1px solid #263449;
+  border-radius: 12px; background: #101a2b; min-width: 0;
 }
-.ratio-bar-date { width: 80px; color: #94a3b8; flex-shrink: 0; }
-.ratio-bar-track {
-  flex: 1; height: 18px; background: #1e293b;
-  border-radius: 4px; overflow: hidden; position: relative;
+.ratio-trend-head, .ratio-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.ratio-trend-head { justify-content: space-between; }
+.ratio-trend-head h3 { margin: 0; font-size: 14px; }
+.ratio-legend { color: #cbd5e1; font-size: 12px; }
+.ratio-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ratio-legend i { display: inline-block; width: 20px; border-top: 2px solid #60a5fa; }
+.ratio-legend .forecast { border-top: 2px dashed #34d399; }
+.ratio-detail { margin: 10px 0 4px; color: #94a3b8; font-size: 12px; }
+.ratio-detail output { display: block; min-height: 22px; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+.ratio-plot { position: relative; height: clamp(155px, 22vw, 235px); margin: 12px 20px 33px 34px; }
+.ratio-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ratio-y-tick, .ratio-x-tick { position: absolute; color: #a9b8ce; font-size: 11px; white-space: nowrap; }
+.ratio-y-tick { right: calc(100% + 8px); transform: translateY(-50%); }
+.ratio-x-tick { top: calc(100% + 11px); transform: translateX(-50%); }
+.ratio-point {
+  position: absolute; z-index: 1; display: grid; place-items: center; width: 17px; height: 21px;
+  transform: translate(-50%, -50%); border: 0; padding: 0; border-radius: 50%;
+  background: transparent; color: #60a5fa; cursor: pointer; touch-action: manipulation;
 }
-.ratio-bar-fill {
-  height: 100%; border-radius: 4px; transition: width .3s;
-  display: flex; align-items: center; justify-content: flex-end;
-  padding-right: 4px; font-size: 10px; font-weight: 600;
-  min-width: fit-content;
+.ratio-point.forecast { color: #34d399; }
+.ratio-point:focus-visible { outline: 2px solid #e2e8f0; outline-offset: 1px; }
+.ratio-point::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ratio-point.partial::after { background: #101a2b; border: 2px solid currentColor; }
+.ratio-point:hover::after, .ratio-point[aria-pressed="true"]::after { box-shadow: 0 0 0 3px #e2e8f099; }
+.ratio-caption { margin: 0; font-size: 11px; line-height: 1.6; color: #a9b8ce; }
+@media (max-width: 600px) {
+  .ratio-trend { padding-inline: 10px; margin-inline: 6px; }
+  .ratio-x-tick.skip-narrow { display: none; }
 }
-.ratio-bar-fill.good { background: linear-gradient(90deg, #166534, #22c55e); }
-.ratio-bar-fill.fair { background: linear-gradient(90deg, #854d0e, #eab308); }
-.ratio-bar-fill.poor { background: linear-gradient(90deg, #7f1d1d, #ef4444); }
-.ratio-label { width: 50px; text-align: right; font-weight: 600; flex-shrink: 0; }
-.ratio-period { font-size: 10px; color: #475569; width: 40px; text-align: center; flex-shrink: 0; }
 
 /* Region production cards */
 .prod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0; }
@@ -447,7 +459,6 @@ body {
   .rain-table th, .rain-table td { padding: 3px 2px; }
   .tab-btn { padding: 8px 12px; font-size: 13px; }
   .prod-grid { grid-template-columns: 1fr 1fr; }
-  .ratio-bar-date { width: 60px; font-size: 10px; }
 }
 </style>
 </head>
@@ -651,6 +662,75 @@ function validMean(values) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 }
 
+function selectRatioPoint(point) {
+  const chart = point.closest('.ratio-trend');
+  chart.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+  point.setAttribute('aria-pressed', 'true');
+  chart.querySelector('output').textContent = point.dataset.detail;
+}
+
+function buildRatioTrend(rows, today, coverage, fmtPct) {
+  const byDate = new Map(rows.map(row => [row.date, row]));
+  const points = Array.from({length: 14}, (_, i) => {
+    const date = dateShiftISO(today, i - 6);
+    const row = byDate.get(date);
+    const value = row?.open_pct == null ? NaN : Number(row.open_pct);
+    return {date, value, coverage: coverage(row), forecast: row?.period === 'forecast' || i > 6, x: i / 13};
+  });
+  const valid = points.filter(p => Number.isFinite(p.value));
+  if (!valid.length) return '<p class="ratio-trend">暂无可开割占比趋势数据</p>';
+
+  const minValue = Math.min(...valid.map(p => p.value));
+  const step = minValue < 50 ? 20 : 10;
+  const lower = Math.max(0, Math.min(80, Math.floor((minValue - 2) / step) * step));
+  const y = value => (100 - value) / (100 - lower);
+  const ticks = Array.from({length: (100 - lower) / step + 1}, (_, i) => 100 - i * step);
+  const forecastLow = valid.filter(p => p.forecast).reduce((low, p) => !low || p.value < low.value ? p : low, null);
+  const selected = valid.find(p => p.date === dateShiftISO(today, 1)) || valid.at(-1);
+  const detail = p => p.date + ' · ' + (p.forecast ? '预报' : '实况') +
+    ' · 可开割 ' + fmtPct(p.value) + ' · 产量覆盖 ' + fmtPct(p.coverage);
+
+  let actualPath = '', forecastPath = '';
+  points.forEach((p, i) => {
+    if (!Number.isFinite(p.value)) return;
+    const previous = points[i - 1];
+    const hasPrevious = Number.isFinite(previous?.value);
+    const xy = point => (1000 * point.x).toFixed(2) + ',' + (100 * y(point.value)).toFixed(2);
+    if (p.forecast) {
+      if (hasPrevious && !previous.forecast) forecastPath += 'M' + xy(previous);
+      forecastPath += (hasPrevious ? 'L' : 'M') + xy(p);
+    } else {
+      actualPath += (hasPrevious && !previous.forecast ? 'L' : 'M') + xy(p);
+    }
+  });
+  return `<section class="ratio-trend" aria-label="泰国加权可开割占比日趋势">
+    <div class="ratio-trend-head">
+      <h3>泰国加权可开割占比日趋势</h3>
+      <div class="ratio-legend"><span><i></i>实况</span><span><i class="forecast"></i>预报</span></div>
+    </div>
+    <div class="ratio-detail">
+      <output aria-live="polite">${detail(selected)}</output>
+      ${forecastLow ? `<span>七夜预报最低 ${fmtDate(forecastLow.date)} · ${fmtPct(forecastLow.value)}</span>` : ''}
+    </div>
+    <div class="ratio-plot" role="group" aria-label="每日数据点">
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="500" y="0" width="500" height="100" fill="#34d399" opacity=".055"/>
+        ${ticks.map(tick => `<line x1="0" x2="1000" y1="${y(tick)*100}" y2="${y(tick)*100}" stroke="#314158" vector-effect="non-scaling-stroke"/>`).join('')}
+        <line x1="500" x2="500" y1="0" y2="100" stroke="#61728a" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+        <path d="${actualPath}" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <path d="${forecastPath}" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      ${ticks.map(tick => `<span class="ratio-y-tick" style="top:${y(tick)*100}%">${tick}%</span>`).join('')}
+      ${points.map((p, i) => p.date ? `<span class="ratio-x-tick ${(i % 2 && i !== 13) || i === 12 ? 'skip-narrow' : ''}" style="left:${p.x*100}%">${fmtDate(p.date)}</span>` : '').join('')}
+      ${valid.map(p => `<button type="button" class="ratio-point ${p.forecast ? 'forecast' : ''} ${p.coverage != null && p.coverage < 99.95 ? 'partial' : ''}"
+        style="left:${p.x*100}%;top:${y(p.value)*100}%" data-detail="${detail(p)}"
+        aria-label="${detail(p)}" aria-pressed="${p === selected}"
+        onpointerenter="selectRatioPoint(this)" onfocus="selectRatioPoint(this)" onclick="selectRatioPoint(this)"></button>`).join('')}
+    </div>
+    <p class="ratio-caption">日期按泰国当地次日 06:00 归档。点按或悬停查看产量覆盖。空心点表示覆盖不足，缺测日期留空。</p>
+  </section>`;
+}
+
 // 2. Weighted open-tapping ratio
 function buildRatioChart(dailyData, today, totalTons, rainData) {
   const threshold = window.__tapThreshold ?? 4;
@@ -765,31 +845,7 @@ function buildRatioChart(dailyData, today, totalTons, rainData) {
     <small>† 当天全国产量覆盖不足。百分比按当日有数据的产量计算，缺测显示 —。</small>
   </div>`;
 
-  html += `<div class="ratio-bar-wrap" style="max-height:360px;overflow-y:auto;">`;
-  for (const d of rows) {
-    if (d.open_pct == null || !Number.isFinite(Number(d.open_pct))) {
-      html += `<div class="ratio-bar-row">
-        <span class="ratio-bar-date">${fmtDate(d.date)}</span>
-        <span class="ratio-period">—</span>
-        <div class="ratio-bar-track"><div class="ratio-bar-fill" style="width:0%;"></div></div>
-        <span class="ratio-label">暂无数据</span>
-      </div>`;
-      continue;
-    }
-    const pct = Number(d.open_pct);
-    const cls = pct >= 70 ? 'good' : pct >= 40 ? 'fair' : 'poor';
-    html += `<div class="ratio-bar-row">
-      <span class="ratio-bar-date">${fmtDate(d.date)}</span>
-      <span class="ratio-period">${d.period === 'past' ? '📊' : '🔮'}</span>
-      <div class="ratio-bar-track"><div class="ratio-bar-fill ${cls}" style="width:${Math.max(0,Math.min(100,pct))}%;">${pct >= 30 ? pct + '%' : ''}</div></div>
-      <span class="ratio-label">${pct}% · 覆盖 ${fmtPct(coverage(d))}</span>
-    </div>`;
-  }
-  html += `</div>
-  <div style="font-size:11px;color:#475569;margin-top:4px;">
-    📊 = 历史实况 · 🔮 = 预报数据 &nbsp;|&nbsp; 绿色≥70% 良好 · 黄色40-70% 一般 · 红色&lt;40% 较差<br>
-    💡 每条表示：当晚夜雨低于 ${threshold}mm 的府，按产量加权后的占比。缺测不计入。
-  </div>`;
+  html += buildRatioTrend(rows, todayDate, coverage, fmtPct);
   return html;
 }
 
