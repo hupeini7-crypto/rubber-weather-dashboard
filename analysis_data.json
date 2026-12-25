@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 09:24:12",
+  "generated_at": "2026-12-25 07:57:16",
   "thresholds": [
     {
       "max": 0.5,
@@ -54,17 +54,17 @@
       "泰南": {
         "name_cn": "泰国南部",
         "count": 14,
-        "past_avg": 11.52,
-        "fcast_avg": 32.76,
+        "past_avg": 13.13,
+        "fcast_avg": 28.42,
         "provinces": [
           {
             "name": "春蓬",
             "name_en": "Chumphon",
-            "past_avg": 0.74,
-            "fcast_avg": 0.06,
-            "change_pct": -91.9,
-            "trend": "降雨减少",
-            "trend_icon": "🟢",
+            "past_avg": 0.61,
+            "fcast_avg": 0.16,
+            "change_pct": -73.8,
+            "trend": "变化较小",
+            "trend_icon": "🟡",
             "production_tons": 120514.0,
             "ratio_pct": 2.49
           },
@@ -72,8 +72,8 @@
             "name": "素叻他尼",
             "name_en": "Surat Thani",
             "past_avg": 0.19,
-            "fcast_avg": 0.39,
-            "change_pct": 105.3,
+            "fcast_avg": 0.59,
+            "change_pct": 210.5,
             "trend": "变化较小",
             "trend_icon": "🟡",
             "production_tons": 449348.0,
@@ -82,9 +82,9 @@
           {
             "name": "洛坤",
             "name_en": "Nakhon Si Thammarat",
-            "past_avg": 0.51,
-            "fcast_avg": 3.09,
-            "change_pct": 505.9,
+            "past_avg": 0.57,
+            "fcast_avg": 2.11,
+            "change_pct": 270.2,
             "trend": "降雨增加",
             "trend_icon": "🔴",
             "production_tons": 374945.0,
@@ -94,21 +94,21 @@
             "name": "攀牙",
             "name_en": "Phangnga",
             "past_avg": 0.6,
-            "fcast_avg": 0.09,
-            "change_pct": -85.0,
-            "trend": "降雨减少",
-            "trend_icon": "🟢",
+            "fcast_avg": 0.13,
+            "change_pct": -78.3,
+            "trend": "变化较小",
+            "trend_icon": "🟡",
             "production_tons": 106884.0,
             "ratio_pct": 2.21
           },
           {
             "name": "普吉",
             "name_en": "Phuket",
-            "past_avg": 0.61,
-            "fcast_avg": 0.66,
-            "change_pct": 8.2,
-            "trend": "变化较小",
-            "trend_icon": "🟡",
+            "past_avg": 0.6,
+            "fcast_avg": 1.36,
+            "change_pct": 126.7,
+            "trend": "降雨增加",
+            "trend_icon": "🔴",
             "production_tons": 11531.0,
             "ratio_pct": 0.24
           },
@@ -116,8 +116,8 @@
             "name": "甲米",
             "name_en": "Krabi",
             "past_avg": 0.34,
-            "fcast_avg": 0.44,
-            "change_pct": 29.4,
+            "fcast_avg": 0.31,
+            "change_pct": -8.8,
             "trend": "变化较小",
             "trend_icon": "🟡",
             "production_tons": 116628.0,
@@ -126,20 +126,20 @@
           {
             "name": "董里",
             "name_en": "Trang",
-            "past_avg": 0.03,
-            "fcast_avg": 0.69,
-            "change_pct": 2200.0,
-            "trend": "降雨增加",
-            "trend_icon": "🔴",
+            "past_avg": 0.06,
+            "fcast_avg": 0.54,
+            "change_pct": 800.0,
+            "trend": "变化较小",
+            "trend_icon": "🟡",
             "production_tons": 266398.0,
             "ratio_pct": 5.51
           },
           {
             "name": "博他仑",
             "name_en": "Phatthalung",
-            "past_avg": 0.53,
-            "fcast_avg": 5.41,
-            "change_pct": 920.8,
+            "past_avg": 0.76,
+            "fcast_avg": 4.09,
+            "change_pct": 438.2,
             "trend": "降雨增加",
             "trend_icon": "🔴",
             "production_tons": 186925.0,
@@ -148,9 +148,9 @@
           {
             "name": "宋卡",
             "name_en": "Songkhla",
-            "past_avg": 0.94,
-            "fcast_avg": 4.67,
-            "change_pct": 396.8,
+            "past_avg": 1.07,
+            "fcast_avg": 4.77,
+            "change_pct": 345.8,
             "trend": "降雨增加",
             "trend_icon": "🔴",
             "production_tons": 414307.0,
@@ -159,9 +159,9 @@
           {
             "name": "也拉",
             "name_en": "Yala",
-            "past_avg": 0.44,
-            "fcast_avg": 1.76,
-            "change_pct": 300.0,
+            "past_avg": 0.49,
+            "fcast_avg": 1.36,
+            "change_pct": 177.6,
             "trend": "降雨增加",
             "trend_icon": "🔴",
             "production_tons": 234273.0,
@@ -170,9 +170,9 @@
           {
             "name": "那拉提瓦",
             "name_en": "Narathiwat",
-            "past_avg": 6.26,
-            "fcast_avg": 13.01,
-            "change_pct": 107.8,
+            "past_avg": 7.4,
+            "fcast_avg": 10.93,
+            "change_pct": 47.7,
             "trend": "降雨增加",
             "trend_icon": "🔴",
             "production_tons": 181585.0,
@@ -181,9 +181,9 @@
           {
             "name": "北大年",
             "name_en": "Pattani",
-            "past_avg": 0.33,
-            "fcast_avg": 2.31,
-            "change_pct": 600.0,
+            "past_avg": 0.44,
+            "fcast_avg": 1.71,
+            "change_pct": 288.6,
             "trend": "降雨增加",
             "trend_icon": "🔴",
             "production_tons": 81965.0,
@@ -193,7 +193,7 @@
             "name": "拉侬",
             "name_en": "Ranong",
             "past_avg": 0.0,
-            "fcast_avg": 0.01,
+            "fcast_avg": 0.0,
             "change_pct": null,
             "trend": "变化较小",
             "trend_icon": "🟡",
@@ -204,7 +204,7 @@
             "name": "沙敦",
             "name_en": "Satun",
             "past_avg": 0.0,
-            "fcast_avg": 0.17,
+            "fcast_avg": 0.36,
             "change_pct": null,
             "trend": "变化较小",
             "trend_icon": "🟡",
@@ -218,7 +218,7 @@
       "泰东北": {
         "name_cn": "泰国东北部/依善地区",
         "count": 20,
-        "past_avg": 1.11,
+        "past_avg": 1.1,
         "fcast_avg": 0.0,
         "provinces": [
           {
@@ -290,7 +290,7 @@
           {
             "name": "黎",
             "name_en": "Loei",
-            "past_avg": 0.74,
+            "past_avg": 0.73,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "降雨减少",
@@ -448,7 +448,7 @@
       "泰北": {
         "name_cn": "泰国北部",
         "count": 17,
-        "past_avg": 12.58,
+        "past_avg": 11.99,
         "fcast_avg": 0.0,
         "provinces": [
           {
@@ -509,7 +509,7 @@
           {
             "name": "楠",
             "name_en": "Nan",
-            "past_avg": 0.29,
+            "past_avg": 0.01,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -542,7 +542,7 @@
           {
             "name": "程逸",
             "name_en": "Uttaradit",
-            "past_avg": 0.09,
+            "past_avg": 0.04,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -564,7 +564,7 @@
           {
             "name": "北榄坡",
             "name_en": "Nakhon Sawan",
-            "past_avg": 0.87,
+            "past_avg": 0.69,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "降雨减少",
@@ -597,7 +597,7 @@
           {
             "name": "彭世洛",
             "name_en": "Phitsanulok",
-            "past_avg": 0.4,
+            "past_avg": 0.39,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -608,11 +608,11 @@
           {
             "name": "素可泰",
             "name_en": "Sukhothai",
-            "past_avg": 0.5,
+            "past_avg": 0.46,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
-            "trend": "降雨减少",
-            "trend_icon": "🟢",
+            "trend": "变化较小",
+            "trend_icon": "🟡",
             "production_tons": 10735.0,
             "ratio_pct": 0.22
           },
@@ -630,7 +630,7 @@
           {
             "name": "乌泰他尼",
             "name_en": "Uthai Thani",
-            "past_avg": 0.44,
+            "past_avg": 0.41,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -645,8 +645,8 @@
       "泰中/其他": {
         "name_cn": "泰国中部/东部/西部",
         "count": 26,
-        "past_avg": 8.22,
-        "fcast_avg": 0.04,
+        "past_avg": 7.6,
+        "fcast_avg": 0.07,
         "provinces": [
           {
             "name": "曼谷",
@@ -706,7 +706,7 @@
           {
             "name": "春武里",
             "name_en": "Chon Buri",
-            "past_avg": 0.21,
+            "past_avg": 0.2,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -728,7 +728,7 @@
           {
             "name": "华富里",
             "name_en": "Lop Buri",
-            "past_avg": 0.03,
+            "past_avg": 0.01,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -739,20 +739,20 @@
           {
             "name": "那空那育",
             "name_en": "Nakhon Nayok",
-            "past_avg": 0.69,
+            "past_avg": 0.44,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
-            "trend": "降雨减少",
-            "trend_icon": "🟢",
+            "trend": "变化较小",
+            "trend_icon": "🟡",
             "production_tons": 89.0,
             "ratio_pct": 0.0
           },
           {
             "name": "佛统",
             "name_en": "Nakhon Pathom",
-            "past_avg": 0.46,
-            "fcast_avg": 0.0,
-            "change_pct": -100.0,
+            "past_avg": 0.44,
+            "fcast_avg": 0.01,
+            "change_pct": -97.7,
             "trend": "变化较小",
             "trend_icon": "🟡",
             "production_tons": null,
@@ -762,8 +762,8 @@
             "name": "暖武里",
             "name_en": "Nonthaburi",
             "past_avg": 0.1,
-            "fcast_avg": 0.01,
-            "change_pct": -90.0,
+            "fcast_avg": 0.0,
+            "change_pct": -100.0,
             "trend": "变化较小",
             "trend_icon": "🟡",
             "production_tons": null,
@@ -772,7 +772,7 @@
           {
             "name": "巴吞他尼",
             "name_en": "Pathum Thani",
-            "past_avg": 0.11,
+            "past_avg": 0.06,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -816,9 +816,9 @@
           {
             "name": "班武里",
             "name_en": "Prachuap Khiri Khan",
-            "past_avg": 0.44,
-            "fcast_avg": 0.03,
-            "change_pct": -93.2,
+            "past_avg": 0.33,
+            "fcast_avg": 0.06,
+            "change_pct": -81.8,
             "trend": "变化较小",
             "trend_icon": "🟡",
             "production_tons": 44090.0,
@@ -827,7 +827,7 @@
           {
             "name": "叻丕",
             "name_en": "Ratchaburi",
-            "past_avg": 0.44,
+            "past_avg": 0.43,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -860,7 +860,7 @@
           {
             "name": "北榄",
             "name_en": "Samut Prakan",
-            "past_avg": 1.03,
+            "past_avg": 1.0,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "降雨减少",
@@ -882,7 +882,7 @@
           {
             "name": "夜功",
             "name_en": "Samut Songkhram",
-            "past_avg": 0.16,
+            "past_avg": 0.14,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -893,7 +893,7 @@
           {
             "name": "北标",
             "name_en": "Saraburi",
-            "past_avg": 0.11,
+            "past_avg": 0.01,
             "fcast_avg": 0.0,
             "change_pct": -100.0,
             "trend": "变化较小",
@@ -944,11 +944,11 @@
       {
         "name": "春蓬",
         "name_en": "Chumphon",
-        "past_avg": 0.74,
-        "fcast_avg": 0.06,
-        "change_pct": -91.9,
-        "trend": "降雨减少",
-        "trend_icon": "🟢",
+        "past_avg": 0.61,
+        "fcast_avg": 0.16,
+        "change_pct": -73.8,
+        "trend": "变化较小",
+        "trend_icon": "🟡",
         "production_tons": 120514.0,
         "ratio_pct": 2.49
       },
@@ -956,8 +956,8 @@
         "name": "素叻他尼",
         "name_en": "Surat Thani",
         "past_avg": 0.19,
-        "fcast_avg": 0.39,
-        "change_pct": 105.3,
+        "fcast_avg": 0.59,
+        "change_pct": 210.5,
         "trend": "变化较小",
         "trend_icon": "🟡",
         "production_tons": 449348.0,
@@ -966,9 +966,9 @@
       {
         "name": "洛坤",
         "name_en": "Nakhon Si Thammarat",
-        "past_avg": 0.51,
-        "fcast_avg": 3.09,
-        "change_pct": 505.9,
+        "past_avg": 0.57,
+        "fcast_avg": 2.11,
+        "change_pct": 270.2,
         "trend": "降雨增加",
         "trend_icon": "🔴",
         "production_tons": 374945.0,
@@ -978,21 +978,21 @@
         "name": "攀牙",
         "name_en": "Phangnga",
         "past_avg": 0.6,
-        "fcast_avg": 0.09,
-        "change_pct": -85.0,
-        "trend": "降雨减少",
-        "trend_icon": "🟢",
+        "fcast_avg": 0.13,
+        "change_pct": -78.3,
+        "trend": "变化较小",
+        "trend_icon": "🟡",
         "production_tons": 106884.0,
         "ratio_pct": 2.21
       },
       {
         "name": "普吉",
         "name_en": "Phuket",
-        "past_avg": 0.61,
-        "fcast_avg": 0.66,
-        "change_pct": 8.2,
-        "trend": "变化较小",
-        "trend_icon": "🟡",
+        "past_avg": 0.6,
+        "fcast_avg": 1.36,
+        "change_pct": 126.7,
+        "trend": "降雨增加",
+        "trend_icon": "🔴",
         "production_tons": 11531.0,
         "ratio_pct": 0.24
       },
@@ -1000,8 +1000,8 @@
         "name": "甲米",
         "name_en": "Krabi",
         "past_avg": 0.34,
-        "fcast_avg": 0.44,
-        "change_pct": 29.4,
+        "fcast_avg": 0.31,
+        "change_pct": -8.8,
         "trend": "变化较小",
         "trend_icon": "🟡",
         "production_tons": 116628.0,
@@ -1010,20 +1010,20 @@
       {
         "name": "董里",
         "name_en": "Trang",
-        "past_avg": 0.03,
-        "fcast_avg": 0.69,
-        "change_pct": 2200.0,
-        "trend": "降雨增加",
-        "trend_icon": "🔴",
+        "past_avg": 0.06,
+        "fcast_avg": 0.54,
+        "change_pct": 800.0,
+        "trend": "变化较小",
+        "trend_icon": "🟡",
         "production_tons": 266398.0,
         "ratio_pct": 5.51
       },
       {
         "name": "博他仑",
         "name_en": "Phatthalung",
-        "past_avg": 0.53,
-        "fcast_avg": 5.41,
-        "change_pct": 920.8,
+        "past_avg": 0.76,
+        "fcast_avg": 4.09,
+        "change_pct": 438.2,
         "trend": "降雨增加",
         "trend_icon": "🔴",
         "production_tons": 186925.0,
@@ -1032,9 +1032,9 @@
       {
         "name": "宋卡",
         "name_en": "Songkhla",
-        "past_avg": 0.94,
-        "fcast_avg": 4.67,
-        "change_pct": 396.8,
+        "past_avg": 1.07,
+        "fcast_avg": 4.77,
+        "change_pct": 345.8,
         "trend": "降雨增加",
         "trend_icon": "🔴",
         "production_tons": 414307.0,
@@ -1043,9 +1043,9 @@
       {
         "name": "也拉",
         "name_en": "Yala",
-        "past_avg": 0.44,
-        "fcast_avg": 1.76,
-        "change_pct": 300.0,
+        "past_avg": 0.49,
+        "fcast_avg": 1.36,
+        "change_pct": 177.6,
         "trend": "降雨增加",
         "trend_icon": "🔴",
         "production_tons": 234273.0,
@@ -1054,9 +1054,9 @@
       {
         "name": "那拉提瓦",
         "name_en": "Narathiwat",
-        "past_avg": 6.26,
-        "fcast_avg": 13.01,
-        "change_pct": 107.8,
+        "past_avg": 7.4,
+        "fcast_avg": 10.93,
+        "change_pct": 47.7,
         "trend": "降雨增加",
         "trend_icon": "🔴",
         "production_tons": 181585.0,
@@ -1065,9 +1065,9 @@
       {
         "name": "北大年",
         "name_en": "Pattani",
-        "past_avg": 0.33,
-        "fcast_avg": 2.31,
-        "change_pct": 600.0,
+        "past_avg": 0.44,
+        "fcast_avg": 1.71,
+        "change_pct": 288.6,
         "trend": "降雨增加",
         "trend_icon": "🔴",
         "production_tons": 81965.0,
@@ -1077,7 +1077,7 @@
         "name": "拉侬",
         "name_en": "Ranong",
         "past_avg": 0.0,
-        "fcast_avg": 0.01,
+        "fcast_avg": 0.0,
         "change_pct": null,
         "trend": "变化较小",
         "trend_icon": "🟡",
@@ -1088,7 +1088,7 @@
         "name": "沙敦",
         "name_en": "Satun",
         "past_avg": 0.0,
-        "fcast_avg": 0.17,
+        "fcast_avg": 0.36,
         "change_pct": null,
         "trend": "变化较小",
         "trend_icon": "🟡",
@@ -1164,7 +1164,7 @@
       {
         "name": "黎",
         "name_en": "Loei",
-        "past_avg": 0.74,
+        "past_avg": 0.73,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "降雨减少",
@@ -1373,7 +1373,7 @@
       {
         "name": "楠",
         "name_en": "Nan",
-        "past_avg": 0.29,
+        "past_avg": 0.01,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1406,7 +1406,7 @@
       {
         "name": "程逸",
         "name_en": "Uttaradit",
-        "past_avg": 0.09,
+        "past_avg": 0.04,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1428,7 +1428,7 @@
       {
         "name": "北榄坡",
         "name_en": "Nakhon Sawan",
-        "past_avg": 0.87,
+        "past_avg": 0.69,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "降雨减少",
@@ -1461,7 +1461,7 @@
       {
         "name": "彭世洛",
         "name_en": "Phitsanulok",
-        "past_avg": 0.4,
+        "past_avg": 0.39,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1472,11 +1472,11 @@
       {
         "name": "素可泰",
         "name_en": "Sukhothai",
-        "past_avg": 0.5,
+        "past_avg": 0.46,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
-        "trend": "降雨减少",
-        "trend_icon": "🟢",
+        "trend": "变化较小",
+        "trend_icon": "🟡",
         "production_tons": 10735.0,
         "ratio_pct": 0.22
       },
@@ -1494,7 +1494,7 @@
       {
         "name": "乌泰他尼",
         "name_en": "Uthai Thani",
-        "past_avg": 0.44,
+        "past_avg": 0.41,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1560,7 +1560,7 @@
       {
         "name": "春武里",
         "name_en": "Chon Buri",
-        "past_avg": 0.21,
+        "past_avg": 0.2,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1582,7 +1582,7 @@
       {
         "name": "华富里",
         "name_en": "Lop Buri",
-        "past_avg": 0.03,
+        "past_avg": 0.01,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1593,20 +1593,20 @@
       {
         "name": "那空那育",
         "name_en": "Nakhon Nayok",
-        "past_avg": 0.69,
+        "past_avg": 0.44,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
-        "trend": "降雨减少",
-        "trend_icon": "🟢",
+        "trend": "变化较小",
+        "trend_icon": "🟡",
         "production_tons": 89.0,
         "ratio_pct": 0.0
       },
       {
         "name": "佛统",
         "name_en": "Nakhon Pathom",
-        "past_avg": 0.46,
-        "fcast_avg": 0.0,
-        "change_pct": -100.0,
+        "past_avg": 0.44,
+        "fcast_avg": 0.01,
+        "change_pct": -97.7,
         "trend": "变化较小",
         "trend_icon": "🟡",
         "production_tons": null,
@@ -1616,8 +1616,8 @@
         "name": "暖武里",
         "name_en": "Nonthaburi",
         "past_avg": 0.1,
-        "fcast_avg": 0.01,
-        "change_pct": -90.0,
+        "fcast_avg": 0.0,
+        "change_pct": -100.0,
         "trend": "变化较小",
         "trend_icon": "🟡",
         "production_tons": null,
@@ -1626,7 +1626,7 @@
       {
         "name": "巴吞他尼",
         "name_en": "Pathum Thani",
-        "past_avg": 0.11,
+        "past_avg": 0.06,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1670,9 +1670,9 @@
       {
         "name": "班武里",
         "name_en": "Prachuap Khiri Khan",
-        "past_avg": 0.44,
-        "fcast_avg": 0.03,
-        "change_pct": -93.2,
+        "past_avg": 0.33,
+        "fcast_avg": 0.06,
+        "change_pct": -81.8,
         "trend": "变化较小",
         "trend_icon": "🟡",
         "production_tons": 44090.0,
@@ -1681,7 +1681,7 @@
       {
         "name": "叻丕",
         "name_en": "Ratchaburi",
-        "past_avg": 0.44,
+        "past_avg": 0.43,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1714,7 +1714,7 @@
       {
         "name": "北榄",
         "name_en": "Samut Prakan",
-        "past_avg": 1.03,
+        "past_avg": 1.0,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "降雨减少",
@@ -1736,7 +1736,7 @@
       {
         "name": "夜功",
         "name_en": "Samut Songkhram",
-        "past_avg": 0.16,
+        "past_avg": 0.14,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1747,7 +1747,7 @@
       {
         "name": "北标",
         "name_en": "Saraburi",
-        "past_avg": 0.11,
+        "past_avg": 0.01,
         "fcast_avg": 0.0,
         "change_pct": -100.0,
         "trend": "变化较小",
@@ -1791,39 +1791,6 @@
     ],
     "total_production_tons": 4837050.0,
     "daily_weighted_open": [
-      {
-        "date": "2026-12-17",
-        "period": "past",
-        "total_production_tons": 4837050.0,
-        "open_production_tons": 4601820.0,
-        "open_pct": 95.1,
-        "closed_pct": 4.9,
-        "provs_used": 66,
-        "n_source_history": 66,
-        "n_source_forecast": 0,
-        "regions": {
-          "泰南": {
-            "open_pct": 93.3,
-            "total_tons": 2710927.0,
-            "open_tons": 2529342.0
-          },
-          "泰东北": {
-            "open_pct": 100.0,
-            "total_tons": 1419864.0,
-            "open_tons": 1419864.0
-          },
-          "泰北": {
-            "open_pct": 82.3,
-            "total_tons": 303083.0,
-            "open_tons": 249438.0
-          },
-          "泰中/其他": {
-            "open_pct": 100.0,
-            "total_tons": 403176.0,
-            "open_tons": 403176.0
-          }
-        }
-      },
       {
         "date": "2026-12-18",
         "period": "past",
@@ -2057,14 +2024,14 @@
       },
       {
         "date": "2026-12-25",
-        "period": "forecast",
+        "period": "past",
         "total_production_tons": 4837050.0,
         "open_production_tons": 4655465.0,
         "open_pct": 96.2,
         "closed_pct": 3.8,
         "provs_used": 66,
-        "n_source_history": 0,
-        "n_source_forecast": 66,
+        "n_source_history": 66,
+        "n_source_forecast": 0,
         "regions": {
           "泰南": {
             "open_pct": 93.3,
@@ -2092,17 +2059,17 @@
         "date": "2026-12-26",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3597323.0,
-        "open_pct": 74.4,
-        "closed_pct": 25.6,
+        "open_production_tons": 3679288.0,
+        "open_pct": 76.1,
+        "closed_pct": 23.9,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 54.3,
+            "open_pct": 57.3,
             "total_tons": 2710927.0,
-            "open_tons": 1471200.0
+            "open_tons": 1553165.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2125,17 +2092,17 @@
         "date": "2026-12-27",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 3363050.0,
-        "open_pct": 69.5,
-        "closed_pct": 30.5,
+        "open_production_tons": 3679288.0,
+        "open_pct": 76.1,
+        "closed_pct": 23.9,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 45.6,
+            "open_pct": 57.3,
             "total_tons": 2710927.0,
-            "open_tons": 1236927.0
+            "open_tons": 1553165.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2224,17 +2191,17 @@
         "date": "2026-12-30",
         "period": "forecast",
         "total_production_tons": 4837050.0,
-        "open_production_tons": 4655465.0,
-        "open_pct": 96.2,
-        "closed_pct": 3.8,
+        "open_production_tons": 4837050.0,
+        "open_pct": 100.0,
+        "closed_pct": 0.0,
         "provs_used": 66,
         "n_source_history": 0,
         "n_source_forecast": 66,
         "regions": {
           "泰南": {
-            "open_pct": 93.3,
+            "open_pct": 100.0,
             "total_tons": 2710927.0,
-            "open_tons": 2529342.0
+            "open_tons": 2710927.0
           },
           "泰东北": {
             "open_pct": 100.0,
@@ -2285,6 +2252,39 @@
             "open_tons": 403176.0
           }
         }
+      },
+      {
+        "date": "2027-01-01",
+        "period": "forecast",
+        "total_production_tons": 4837050.0,
+        "open_production_tons": 4837050.0,
+        "open_pct": 100.0,
+        "closed_pct": 0.0,
+        "provs_used": 66,
+        "n_source_history": 0,
+        "n_source_forecast": 66,
+        "regions": {
+          "泰南": {
+            "open_pct": 100.0,
+            "total_tons": 2710927.0,
+            "open_tons": 2710927.0
+          },
+          "泰东北": {
+            "open_pct": 100.0,
+            "total_tons": 1419864.0,
+            "open_tons": 1419864.0
+          },
+          "泰北": {
+            "open_pct": 100.0,
+            "total_tons": 303083.0,
+            "open_tons": 303083.0
+          },
+          "泰中/其他": {
+            "open_pct": 100.0,
+            "total_tons": 403176.0,
+            "open_tons": 403176.0
+          }
+        }
       }
     ]
   },
@@ -2296,7 +2296,7 @@
       "utc_offset": 0,
       "count": 5,
       "past_avg_total": 0.13,
-      "fcast_avg_total": 0.17,
+      "fcast_avg_total": 0.12,
       "locations": [
         {
           "name": "圣佩德罗",
@@ -2304,11 +2304,11 @@
           "level": "primary",
           "area": "西南部主产区",
           "region": "",
-          "past_avg": 0.47,
-          "fcast_avg": 0.26,
+          "past_avg": 0.5,
+          "fcast_avg": 0.29,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -44.7,
+          "change_pct": -42.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2318,11 +2318,11 @@
           "level": "primary",
           "area": "南部沿海",
           "region": "",
-          "past_avg": 0.1,
-          "fcast_avg": 0.24,
+          "past_avg": 0.09,
+          "fcast_avg": 0.11,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 140.0,
+          "change_pct": 22.2,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2333,10 +2333,10 @@
           "area": "南部内陆",
           "region": "",
           "past_avg": 0.04,
-          "fcast_avg": 0.1,
+          "fcast_avg": 0.07,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 150.0,
+          "change_pct": 75.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2347,10 +2347,10 @@
           "area": "中南部",
           "region": "",
           "past_avg": 0.01,
-          "fcast_avg": 0.16,
+          "fcast_avg": 0.01,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 1500.0,
+          "change_pct": 0.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2361,10 +2361,10 @@
           "area": "经济首都（参考）",
           "region": "",
           "past_avg": 0.01,
-          "fcast_avg": 0.1,
+          "fcast_avg": 0.11,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 900.0,
+          "change_pct": 1000.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         }
@@ -2376,8 +2376,8 @@
       "rubber_season": "全年可割胶（11-3月雨季，5-9月旱季）",
       "utc_offset": 7,
       "count": 7,
-      "past_avg_total": 9.51,
-      "fcast_avg_total": 6.29,
+      "past_avg_total": 9.02,
+      "fcast_avg_total": 6.26,
       "locations": [
         {
           "name": "棉兰",
@@ -2385,11 +2385,11 @@
           "level": "primary",
           "area": "北苏门答腊（最核心产区）",
           "region": "苏门答腊",
-          "past_avg": 3.34,
-          "fcast_avg": 9.2,
+          "past_avg": 2.77,
+          "fcast_avg": 6.83,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 175.4,
+          "change_pct": 146.6,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         },
@@ -2399,11 +2399,11 @@
           "level": "primary",
           "area": "南苏门答腊（占苏岛35%）",
           "region": "苏门答腊",
-          "past_avg": 10.97,
-          "fcast_avg": 4.6,
+          "past_avg": 8.21,
+          "fcast_avg": 4.57,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -58.1,
+          "change_pct": -44.3,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2413,13 +2413,13 @@
           "level": "primary",
           "area": "廖内省",
           "region": "苏门答腊",
-          "past_avg": 7.13,
-          "fcast_avg": 7.1,
+          "past_avg": 7.11,
+          "fcast_avg": 10.43,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -0.4,
-          "trend": "略有改善",
-          "trend_icon": "🟢"
+          "change_pct": 46.7,
+          "trend": "明显恶化",
+          "trend_icon": "🔴"
         },
         {
           "name": "巴东",
@@ -2427,11 +2427,11 @@
           "level": "secondary",
           "area": "西苏门答腊",
           "region": "苏门答腊",
-          "past_avg": 25.67,
-          "fcast_avg": 6.9,
+          "past_avg": 23.59,
+          "fcast_avg": 3.4,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -73.1,
+          "change_pct": -85.6,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2441,11 +2441,11 @@
           "level": "secondary",
           "area": "楠榜省",
           "region": "苏门答腊",
-          "past_avg": 7.51,
-          "fcast_avg": 2.29,
+          "past_avg": 6.91,
+          "fcast_avg": 4.56,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -69.5,
+          "change_pct": -34.0,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2455,13 +2455,13 @@
           "level": "primary",
           "area": "西加里曼丹",
           "region": "加里曼丹",
-          "past_avg": 5.07,
-          "fcast_avg": 5.23,
+          "past_avg": 7.59,
+          "fcast_avg": 5.73,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 3.2,
-          "trend": "略有恶化",
-          "trend_icon": "🟠"
+          "change_pct": -24.5,
+          "trend": "明显改善",
+          "trend_icon": "🟢"
         },
         {
           "name": "马辰",
@@ -2469,13 +2469,13 @@
           "level": "secondary",
           "area": "南加里曼丹",
           "region": "加里曼丹",
-          "past_avg": 6.91,
-          "fcast_avg": 8.7,
+          "past_avg": 6.96,
+          "fcast_avg": 8.29,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 25.9,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": 19.1,
+          "trend": "略有恶化",
+          "trend_icon": "🟠"
         }
       ]
     },
@@ -2485,8 +2485,8 @@
       "rubber_season": "全年可割胶（11-2月雨季，5-8月旱季）",
       "utc_offset": 8,
       "count": 6,
-      "past_avg_total": 6.18,
-      "fcast_avg_total": 9.24,
+      "past_avg_total": 6.87,
+      "fcast_avg_total": 7.89,
       "locations": [
         {
           "name": "哥打巴鲁",
@@ -2494,11 +2494,11 @@
           "level": "primary",
           "area": "吉兰丹州（东北部）",
           "region": "西马（马来半岛）",
-          "past_avg": 6.11,
-          "fcast_avg": 12.8,
+          "past_avg": 6.94,
+          "fcast_avg": 10.47,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 109.5,
+          "change_pct": 50.9,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         },
@@ -2508,11 +2508,11 @@
           "level": "primary",
           "area": "霹雳州（西部）",
           "region": "西马（马来半岛）",
-          "past_avg": 3.47,
-          "fcast_avg": 4.53,
+          "past_avg": 3.53,
+          "fcast_avg": 5.34,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 30.5,
+          "change_pct": 51.3,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         },
@@ -2522,11 +2522,11 @@
           "level": "primary",
           "area": "柔佛州（南部）",
           "region": "西马（马来半岛）",
-          "past_avg": 7.7,
-          "fcast_avg": 3.7,
+          "past_avg": 7.29,
+          "fcast_avg": 4.81,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -51.9,
+          "change_pct": -34.0,
           "trend": "明显改善",
           "trend_icon": "🟢"
         },
@@ -2536,13 +2536,13 @@
           "level": "secondary",
           "area": "登嘉楼州（东海岸）",
           "region": "西马（马来半岛）",
-          "past_avg": 13.27,
-          "fcast_avg": 21.97,
+          "past_avg": 14.73,
+          "fcast_avg": 14.76,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 65.6,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": 0.2,
+          "trend": "略有恶化",
+          "trend_icon": "🟠"
         },
         {
           "name": "芙蓉",
@@ -2550,12 +2550,12 @@
           "level": "secondary",
           "area": "森美兰州",
           "region": "西马（马来半岛）",
-          "past_avg": 4.99,
-          "fcast_avg": 3.07,
+          "past_avg": 5.24,
+          "fcast_avg": 4.7,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -38.5,
-          "trend": "明显改善",
+          "change_pct": -10.3,
+          "trend": "略有改善",
           "trend_icon": "🟢"
         },
         {
@@ -2564,11 +2564,11 @@
           "level": "primary",
           "area": "沙捞越",
           "region": "东马（沙捞越）",
-          "past_avg": 1.56,
-          "fcast_avg": 9.4,
+          "past_avg": 3.5,
+          "fcast_avg": 7.24,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 502.6,
+          "change_pct": 106.9,
           "trend": "明显恶化",
           "trend_icon": "🔴"
         }
@@ -2580,8 +2580,8 @@
       "rubber_season": "4-11月割胶（5-10月雨季）",
       "utc_offset": 7,
       "count": 5,
-      "past_avg_total": 0.06,
-      "fcast_avg_total": 0.25,
+      "past_avg_total": 0.07,
+      "fcast_avg_total": 0.04,
       "locations": [
         {
           "name": "边和",
@@ -2589,13 +2589,13 @@
           "level": "primary",
           "area": "同奈省",
           "region": "东南部",
-          "past_avg": 0.11,
-          "fcast_avg": 1.13,
+          "past_avg": 0.23,
+          "fcast_avg": 0.11,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 927.3,
-          "trend": "明显恶化",
-          "trend_icon": "🔴"
+          "change_pct": -52.2,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "西宁",
@@ -2603,11 +2603,11 @@
           "level": "primary",
           "area": "西宁省",
           "region": "东南部",
-          "past_avg": 0.06,
-          "fcast_avg": 0.14,
+          "past_avg": 0.0,
+          "fcast_avg": 0.11,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 133.3,
+          "change_pct": 999.9,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2714,7 +2714,7 @@
       "rubber_season": "5-12月割胶（6-10月雨季）",
       "utc_offset": 6.5,
       "count": 4,
-      "past_avg_total": 0.27,
+      "past_avg_total": 0.26,
       "fcast_avg_total": 0.0,
       "locations": [
         {
@@ -2737,7 +2737,7 @@
           "level": "primary",
           "area": "德林达依省",
           "region": "",
-          "past_avg": 1.04,
+          "past_avg": 1.0,
           "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
@@ -2782,7 +2782,7 @@
       "utc_offset": 7,
       "count": 4,
       "past_avg_total": 0.03,
-      "fcast_avg_total": 0.13,
+      "fcast_avg_total": 0.03,
       "locations": [
         {
           "name": "磅湛",
@@ -2791,10 +2791,10 @@
           "area": "磅湛省（最大产区）",
           "region": "",
           "past_avg": 0.03,
-          "fcast_avg": 0.41,
+          "fcast_avg": 0.06,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 1266.7,
+          "change_pct": 100.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2819,10 +2819,10 @@
           "area": "蒙多基里省",
           "region": "",
           "past_avg": 0.0,
-          "fcast_avg": 0.0,
+          "fcast_avg": 0.07,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 0.0,
+          "change_pct": 999.9,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2833,10 +2833,10 @@
           "area": "磅通省",
           "region": "",
           "past_avg": 0.09,
-          "fcast_avg": 0.1,
+          "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": 11.1,
+          "change_pct": -100.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         }
@@ -2848,8 +2848,8 @@
       "rubber_season": "4-11月割胶（5-9月雨季）",
       "utc_offset": 8,
       "count": 6,
-      "past_avg_total": 0.4,
-      "fcast_avg_total": 0.03,
+      "past_avg_total": 0.42,
+      "fcast_avg_total": 0.0,
       "locations": [
         {
           "name": "景洪",
@@ -2913,11 +2913,11 @@
           "level": "secondary",
           "area": "红河州",
           "region": "其他产区",
-          "past_avg": 1.64,
-          "fcast_avg": 0.19,
+          "past_avg": 1.74,
+          "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -88.4,
+          "change_pct": -100.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2943,8 +2943,8 @@
       "rubber_season": "3-12月割胶（5-10月雨季，注意台风）",
       "utc_offset": 8,
       "count": 5,
-      "past_avg_total": 1.82,
-      "fcast_avg_total": 0.64,
+      "past_avg_total": 2.02,
+      "fcast_avg_total": 0.11,
       "locations": [
         {
           "name": "儋州",
@@ -2952,13 +2952,13 @@
           "level": "primary",
           "area": "海南西部（种植面积最大）",
           "region": "",
-          "past_avg": 1.36,
-          "fcast_avg": 0.73,
+          "past_avg": 1.44,
+          "fcast_avg": 0.06,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -46.3,
-          "trend": "明显改善",
-          "trend_icon": "🟢"
+          "change_pct": -95.8,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "琼中",
@@ -2966,11 +2966,11 @@
           "level": "primary",
           "area": "海南中部",
           "region": "",
-          "past_avg": 1.14,
-          "fcast_avg": 0.2,
+          "past_avg": 1.01,
+          "fcast_avg": 0.29,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -82.5,
+          "change_pct": -71.3,
           "trend": "持续干爽",
           "trend_icon": "✅"
         },
@@ -2980,13 +2980,13 @@
           "level": "primary",
           "area": "海南西部",
           "region": "",
-          "past_avg": 3.37,
-          "fcast_avg": 0.93,
+          "past_avg": 4.1,
+          "fcast_avg": 0.09,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -72.4,
-          "trend": "明显改善",
-          "trend_icon": "🟢"
+          "change_pct": -97.8,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "乐东",
@@ -2994,13 +2994,13 @@
           "level": "secondary",
           "area": "海南西南部",
           "region": "",
-          "past_avg": 1.71,
-          "fcast_avg": 1.26,
+          "past_avg": 2.0,
+          "fcast_avg": 0.09,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -26.3,
-          "trend": "明显改善",
-          "trend_icon": "🟢"
+          "change_pct": -95.5,
+          "trend": "持续干爽",
+          "trend_icon": "✅"
         },
         {
           "name": "澄迈",
@@ -3008,11 +3008,11 @@
           "level": "secondary",
           "area": "海南北部",
           "region": "",
-          "past_avg": 1.5,
-          "fcast_avg": 0.09,
+          "past_avg": 1.56,
+          "fcast_avg": 0.0,
           "past_days": 7,
           "fcast_days": 7,
-          "change_pct": -94.0,
+          "change_pct": -100.0,
           "trend": "持续干爽",
           "trend_icon": "✅"
         }
